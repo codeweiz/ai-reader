@@ -1,0 +1,133 @@
+{
+  "language": "chinese",
+  "plansDirectory": "./plans",
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Bash(make *)",
+      "Bash(uv *)",
+      "Bash(flutter *)",
+      "Bash(dart *)",
+      "Bash(pub *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git branch*)",
+      "Bash(git checkout*)",
+      "Bash(git switch*)",
+      "Bash(ls*)",
+      "Bash(cat*)",
+      "Bash(python*)",
+      "Bash(pytest*)",
+      "Bash(chmod*)",
+      "Bash(docker compose*)",
+      "Bash(docker ps*)",
+      "Bash(alembic*)"
+    ],
+    "deny": [
+      "Bash(rm -rf /)*",
+      "Bash(git push --force*)"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(docker compose down*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PROJECT_DIR}/.claude/hooks/scripts/check-commit-msg.sh",
+            "if": "Bash(git commit*)",
+            "timeout": 5,
+            "statusMessage": "校验 commit message 格式"
+          },
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PROJECT_DIR}/.claude/hooks/scripts/check-test-coverage.sh",
+            "if": "Bash(git commit*)",
+            "timeout": 10,
+            "statusMessage": "检查测试覆盖"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PROJECT_DIR}/.claude/hooks/scripts/auto-format.sh",
+            "timeout": 15,
+            "async": true,
+            "statusMessage": "自动格式化代码"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PROJECT_DIR}/.claude/hooks/scripts/check-imports.sh",
+            "timeout": 10,
+            "async": true,
+            "statusMessage": "检查模块导入边界"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PROJECT_DIR}/.claude/hooks/scripts/check-docker.sh",
+            "timeout": 10,
+            "async": true,
+            "once": true,
+            "statusMessage": "检查 Docker 服务状态"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PROJECT_DIR}/.claude/hooks/scripts/verify-completion.sh",
+            "timeout": 30,
+            "statusMessage": "验证任务完成状态"
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PROJECT_DIR}/.claude/hooks/scripts/notify-task-completed.sh",
+            "timeout": 5,
+            "async": true,
+            "statusMessage": "发送任务完成通知"
+          }
+        ]
+      }
+    ]
+  }
+}
