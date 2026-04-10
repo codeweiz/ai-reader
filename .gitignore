@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+uv.lock
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 环境配置
+.env
+.env.local
+.env.*.local
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 书籍文件（不提交到 Git）
+*.epub
+*.mobi
+*.azw3
+*.pdf
+
+# 依赖目录
+node_modules/
+
+# 测试缓存
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Docker 数据卷
+data/
+
+# Claude Code 本地配置
+.claude/settings.local.json
