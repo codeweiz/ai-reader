@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Reader Prototype v1.0</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{colors:{cream:{50:'#faf8f4',100:'#f5f0e8',200:'#ede4d3',300:'#e0d1b8'},ink:{50:'#f5f3f0',100:'#e8e4de',200:'#d1cbc1',400:'#8a8078',500:'#5c544c',600:'#3d3630',700:'#2d2622',800:'#1e1a17',900:'#141210'},amber:{400:'#e8a87c',500:'#c8956c',600:'#a87850'},sage:{300:'#b8c4a8',400:'#94a67e',500:'#7d8c6e',600:'#647258'}},fontFamily:{display:['Playfair Display','Noto Serif SC','serif'],reading:['Source Serif 4','Noto Serif SC','serif'],ui:['DM Sans','sans-serif']}}}}
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:#1e1a17;overflow:hidden;height:100vh}
+.pf{width:390px;height:844px;border-radius:44px;background:#141210;padding:12px;position:relative;box-shadow:0 50px 100px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.05)}
+.ps{width:100%;height:100%;border-radius:34px;overflow:hidden;position:relative;background:#f5f0e8}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:34px;background:#141210;border-radius:0 0 20px 20px;z-index:200}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.scr::-webkit-scrollbar{width:2px}.scr::-webkit-scrollbar-thumb{background:rgba(0,0,0,.06);border-radius:9px}
+.bnav{position:absolute;bottom:0;left:0;right:0;height:76px;background:rgba(245,240,232,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(0,0,0,.04);display:flex;align-items:flex-start;justify-content:space-around;padding-top:8px;z-index:100}
+.ni{display:flex;flex-direction:column;align-items:center;gap:2px;color:#8a8078;font-size:10px;font-weight:500;cursor:pointer;transition:.2s;padding:4px 14px}
+.ni.on{color:#c8956c}
+.ni svg{width:22px;height:22px}
+.bc{border-radius:4px;box-shadow:3px 3px 10px rgba(0,0,0,.15);cursor:pointer;transition:transform .2s}
+.bc:hover{transform:translateY(-2px)}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.hl{background:linear-gradient(180deg,transparent 60%,rgba(200,149,108,.3) 60%);cursor:pointer}
+.ic{position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.1);transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);z-index:150;padding:20px 24px 32px}
+.ic.show{transform:translateY(0)}
+.dp{position:absolute;top:0;right:0;bottom:0;width:88%;background:#fff;box-shadow:-10px 0 40px rgba(0,0,0,.12);transform:translateX(100%);transition:transform .4s cubic-bezier(.4,0,.2,1);z-index:160;display:flex;flex-direction:column}
+.dp.show{transform:translateX(0)}
+.cb{max-width:84%;padding:11px 15px;border-radius:18px;font-size:13px;line-height:1.65;animation:bi .3s ease}
+.cai{background:#f0f4ec;color:#2d2622;border-bottom-left-radius:4px;align-self:flex-start}
+.cus{background:#2d2622;color:#f5f0e8;border-bottom-right-radius:4px;align-self:flex-end}
+@keyframes bi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hscr{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.hscr>*{scroll-snap-align:start}
+.sec-t{font-size:10px;font-weight:600;letter-spacing:.1em;color:#5c544c;margin-bottom:8px}
+</style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+<div class="pf"><div class="ps" id="app">
+<div class="notch"></div>
+
+<!-- ========== HOME 主页 ========== -->
+<div class="screen on" id="s-home" data-focus="home">
+<div class="h-[50px] flex-shrink-0"></div>
+<div class="flex-1 overflow-y-auto scr pb-24">
+
+<!-- Header -->
+<div class="px-5 pt-1 pb-3">
+  <div class="flex items-center justify-between">
+    <div><p class="text-ink-400 font-ui text-[10px] tracking-widest">GOOD EVENING</p><h1 class="font-display text-[22px] text-ink-800 font-semibold -mt-0.5">主页</h1></div>
+    <div class="w-9 h-9 rounded-full bg-amber-500 flex items-center justify-center text-white font-display text-xs font-bold shadow-sm cursor-pointer" onclick="go('me')">W</div>
+  </div>
+</div>
+
+<!-- 每日哲学语句 -->
+<div class="px-5 mb-5">
+  <div class="bg-ink-800 rounded-2xl p-5 relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-24 h-24 rounded-full bg-amber-500/10 -mr-8 -mt-8"></div>
+    <p class="font-display text-cream-200 text-[15px] italic leading-relaxed relative z-10">"We don't rise to the level of our goals; we fall to the level of our systems."</p>
+    <div class="flex items-center justify-between mt-3 relative z-10">
+      <p class="text-cream-300/40 text-[10px] font-ui">— James Clear · Atomic Habits</p>
+      <p class="text-cream-300/30 text-[9px] font-ui">基于你的阅读品味推荐</p>
+    </div>
+  </div>
+</div>
+
+<!-- 继续阅读 -->
+<div class="px-5 mb-5">
+  <p class="sec-t">继续阅读</p>
+  <div class="bg-white rounded-2xl p-3.5 flex gap-3 border border-cream-200 shadow-sm cursor-pointer" onclick="go('reader')">
+    <div class="w-[60px] h-[84px] rounded-lg flex-shrink-0 bc" style="background:linear-gradient(135deg,#2d3436,#636e72)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-1.5"><p class="text-[7px] font-ui tracking-wider opacity-60">TALEB</p><p class="text-[9px] font-display font-bold text-center leading-tight mt-0.5">Anti-<br>fragile</p></div></div>
+    <div class="flex-1 flex flex-col justify-between py-0.5">
+      <div><h3 class="font-display text-ink-800 font-semibold text-[13px]">Antifragile</h3><p class="text-ink-400 text-[10px] font-ui">Ch.5 · The Souk and the Office Building</p></div>
+      <div><div class="flex items-center justify-between mb-1"><span class="text-ink-300 text-[9px] font-ui">42%</span><span class="text-amber-500 text-[9px] font-ui font-medium">3 笔记 · AI 已就绪</span></div><div class="h-1 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-600 to-amber-400 rounded-full" style="width:42%"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- AI 发现 -->
+<div class="px-5 mb-5">
+  <div class="flex items-center justify-between mb-2"><p class="sec-t mb-0">AI 发现</p><span class="text-sage-500 text-[10px] font-ui cursor-pointer">查看全部</span></div>
+  <div class="space-y-2.5">
+    <!-- Discovery 1: Cross-book connection -->
+    <div class="bg-sage-500/5 rounded-xl p-3.5 border border-sage-300/15">
+      <div class="flex items-start gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-sage-500 flex items-center justify-center flex-shrink-0 mt-0.5"><svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.172 13.828a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.102 1.101"/></svg></div>
+        <div class="flex-1">
+          <p class="text-ink-700 text-[12px] font-ui font-medium">新发现跨书关联</p>
+          <p class="text-ink-500 text-[11px] font-reading mt-0.5 leading-relaxed">你在 <strong>Antifragile</strong> 和 <strong>穷查理宝典</strong> 中分别标注的"从失败中学习"观点，与 <strong>Atomic Habits</strong> 的"身份驱动"形成了三角关联。</p>
+          <button class="mt-2 px-2.5 py-1 rounded-lg bg-sage-500/10 text-sage-600 text-[10px] font-ui font-medium">查看关联图谱 →</button>
+        </div>
+      </div>
+    </div>
+    <!-- Discovery 2: Reading suggestion -->
+    <div class="bg-amber-400/5 rounded-xl p-3.5 border border-amber-400/10">
+      <div class="flex items-start gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-amber-500 flex items-center justify-center flex-shrink-0 mt-0.5"><svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg></div>
+        <div class="flex-1">
+          <p class="text-ink-700 text-[12px] font-ui font-medium">阅读建议</p>
+          <p class="text-ink-500 text-[11px] font-reading mt-0.5 leading-relaxed">《百年孤独》已阅读 65% 但连续 5 天未打开。要继续读还是先放一放？搁置不代表放弃。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 笔记与知识 -->
+<div class="px-5 mb-5">
+  <div class="flex items-center justify-between mb-2"><p class="sec-t mb-0">笔记与知识</p><span class="text-amber-500 text-[10px] font-ui cursor-pointer">知识图谱 →</span></div>
+
+  <!-- Theme Cards Horizontal Scroll -->
+  <div class="flex gap-2.5 overflow-x-auto hscr mb-3 -mx-5 px-5">
+    <!-- Theme Card 1 -->
+    <div class="flex-shrink-0 w-[200px] bg-white rounded-xl p-3.5 border border-cream-200 shadow-sm">
+      <div class="flex items-center gap-1.5 mb-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span class="text-ink-700 text-[11px] font-ui font-semibold">系统性思维</span><span class="text-ink-200 text-[9px] font-ui ml-auto">3书 · 7笔记</span></div>
+      <p class="text-ink-500 text-[11px] font-reading leading-relaxed">从反脆弱、认知系统到习惯循环——三位作者描述了同一个底层模式：系统通过个体失败来迭代优化。</p>
+      <div class="flex flex-wrap gap-1 mt-2">
+        <span class="px-1.5 py-0.5 rounded bg-cream-100 text-ink-400 text-[8px] font-ui">反脆弱性</span>
+        <span class="px-1.5 py-0.5 rounded bg-cream-100 text-ink-400 text-[8px] font-ui">系统1/2</span>
+        <span class="px-1.5 py-0.5 rounded bg-cream-100 text-ink-400 text-[8px] font-ui">习惯循环</span>
+      </div>
+    </div>
+    <!-- Theme Card 2 -->
+    <div class="flex-shrink-0 w-[200px] bg-white rounded-xl p-3.5 border border-cream-200 shadow-sm">
+      <div class="flex items-center gap-1.5 mb-2"><span class="w-2 h-2 rounded-full bg-sage-500"></span><span class="text-ink-700 text-[11px] font-ui font-semibold">决策与偏见</span><span class="text-ink-200 text-[9px] font-ui ml-auto">2书 · 4笔记</span></div>
+      <p class="text-ink-500 text-[11px] font-reading leading-relaxed">Kahneman 的认知偏差和芒格的人类误判心理学，从不同维度描述了人类决策的系统性缺陷。</p>
+      <div class="flex flex-wrap gap-1 mt-2">
+        <span class="px-1.5 py-0.5 rounded bg-cream-100 text-ink-400 text-[8px] font-ui">锚定效应</span>
+        <span class="px-1.5 py-0.5 rounded bg-cream-100 text-ink-400 text-[8px] font-ui">逆向思维</span>
+      </div>
+    </div>
+    <!-- Theme Card 3 -->
+    <div class="flex-shrink-0 w-[200px] bg-white rounded-xl p-3.5 border border-cream-200 shadow-sm">
+      <div class="flex items-center gap-1.5 mb-2"><span class="w-2 h-2 rounded-full bg-blue-400"></span><span class="text-ink-700 text-[11px] font-ui font-semibold">身份与行为</span><span class="text-ink-200 text-[9px] font-ui ml-auto">2书 · 5笔记</span></div>
+      <p class="text-ink-500 text-[11px] font-reading leading-relaxed">Clear 的身份驱动和 Taleb 的 Skin in the Game，都指向同一结论：真正的改变始于身份认同。</p>
+      <div class="flex flex-wrap gap-1 mt-2">
+        <span class="px-1.5 py-0.5 rounded bg-cream-100 text-ink-400 text-[8px] font-ui">身份投票</span>
+        <span class="px-1.5 py-0.5 rounded bg-cream-100 text-ink-400 text-[8px] font-ui">利益绑定</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Notes -->
+  <div class="space-y-2">
+    <div class="bg-white rounded-xl p-3 border border-cream-200">
+      <p class="text-ink-600 text-[12px] font-reading leading-relaxed">"身份认同可能是让系统1接管新行为的关键——你不是在坚持，而是在变成一种人。"</p>
+      <div class="flex items-center gap-1.5 mt-1.5"><span class="text-amber-500 text-[9px] font-ui">读后心得</span><span class="text-ink-200 text-[9px]">·</span><span class="text-ink-300 text-[9px] font-ui">Atomic Habits</span><span class="text-ink-200 text-[9px]">·</span><span class="text-sage-500 text-[9px] font-ui">关联 2 条</span></div>
+    </div>
+    <div class="bg-white rounded-xl p-3 border border-cream-200">
+      <p class="text-ink-600 text-[12px] font-reading italic leading-relaxed">"Every action you take is a vote for the type of person you wish to become."</p>
+      <div class="flex items-center gap-1.5 mt-1.5"><span class="text-amber-500 text-[9px] font-ui">划线标注</span><span class="text-ink-200 text-[9px]">·</span><span class="text-ink-300 text-[9px] font-ui">Atomic Habits · Ch.2</span></div>
+    </div>
+  </div>
+
+  <!-- Mini Knowledge Graph -->
+  <div class="mt-3 bg-ink-900 rounded-xl h-[140px] relative overflow-hidden cursor-pointer">
+    <canvas id="miniGraph" class="w-full h-full"></canvas>
+    <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between">
+      <p class="text-cream-300/50 text-[9px] font-ui">5 本书 · 14 个概念 · 32 条笔记</p>
+      <span class="px-2 py-0.5 rounded bg-white/10 text-cream-200 text-[9px] font-ui">展开图谱 →</span>
+    </div>
+  </div>
+</div>
+
+<!-- 创作灵感 -->
+<div class="px-5 mb-5">
+  <div class="flex items-center justify-between mb-2"><p class="sec-t mb-0">创作灵感</p><span class="text-amber-500 text-[10px] font-ui cursor-pointer">创作工作台 →</span></div>
+
+  <!-- Writing Prompt -->
+  <div class="bg-white rounded-xl p-4 border border-cream-200 shadow-sm mb-2.5">
+    <div class="flex items-center gap-2 mb-2"><span class="w-5 h-5 rounded bg-amber-400/15 flex items-center justify-center text-[10px]">✍️</span><span class="text-amber-600 text-[10px] font-ui font-semibold">AI 推荐选题</span></div>
+    <h4 class="text-ink-700 text-[13px] font-ui font-semibold mb-1">如何通过阅读习惯改变认知结构</h4>
+    <p class="text-ink-400 text-[11px] font-reading leading-relaxed">跨 3 本书（Atomic Habits + 思考快与慢 + Antifragile），你已积累 14 条相关素材。</p>
+    <div class="flex gap-2 mt-3">
+      <button class="px-3 py-1.5 rounded-lg bg-ink-800 text-cream-100 text-[10px] font-ui font-medium" onclick="go('creation')">开始创作</button>
+      <button class="px-3 py-1.5 rounded-lg bg-cream-100 text-ink-500 text-[10px] font-ui border border-cream-200" onclick="go('ai')">让 AI 先帮我理一下</button>
+    </div>
+  </div>
+
+  <!-- Quick creation cards -->
+  <div class="flex gap-2 overflow-x-auto hscr -mx-5 px-5">
+    <div class="flex-shrink-0 w-[150px] bg-cream-50 rounded-xl p-3 border border-cream-200">
+      <p class="text-ink-600 text-[11px] font-ui font-medium">读书笔记</p>
+      <p class="text-ink-300 text-[9px] font-ui mt-0.5">把 Antifragile 的核心观点整理成结构化笔记</p>
+      <p class="text-sage-500 text-[9px] font-ui mt-1.5">12 条标注可用</p>
+    </div>
+    <div class="flex-shrink-0 w-[150px] bg-cream-50 rounded-xl p-3 border border-cream-200">
+      <p class="text-ink-600 text-[11px] font-ui font-medium">观点对比文</p>
+      <p class="text-ink-300 text-[9px] font-ui mt-0.5">Clear vs Kahneman：习惯改变的两种路径</p>
+      <p class="text-sage-500 text-[9px] font-ui mt-1.5">8 条素材可用</p>
+    </div>
+    <div class="flex-shrink-0 w-[150px] bg-cream-50 rounded-xl p-3 border border-cream-200">
+      <p class="text-ink-600 text-[11px] font-ui font-medium">金句合集</p>
+      <p class="text-ink-300 text-[9px] font-ui mt-0.5">你标注的 24 条金句，适合做小红书卡片</p>
+      <p class="text-sage-500 text-[9px] font-ui mt-1.5">24 条金句可用</p>
+    </div>
+  </div>
+</div>
+
+<!-- 个性化推荐 -->
+<div class="px-5 mb-6">
+  <p class="sec-t">为你推荐</p>
+  <div class="flex gap-3 overflow-x-auto hscr -mx-5 px-5">
+    <div class="flex-shrink-0 w-[120px]">
+      <div class="aspect-[3/4.2] rounded-lg bc mb-1.5" style="background:linear-gradient(135deg,#1a3a1a,#2d6a2d)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-2"><p class="text-[7px] font-ui tracking-wider opacity-60">DUHIGG</p><p class="text-[9px] font-display font-bold text-center leading-tight mt-0.5">The Power<br>of Habit</p></div></div>
+      <p class="text-ink-700 text-[10px] font-ui font-medium truncate">The Power of Habit</p>
+      <p class="text-sage-500 text-[9px] font-ui">与 Atomic Habits 互补</p>
+    </div>
+    <div class="flex-shrink-0 w-[120px]">
+      <div class="aspect-[3/4.2] rounded-lg bc mb-1.5" style="background:linear-gradient(135deg,#3d1c02,#8b4513)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-2"><p class="text-[7px] font-ui tracking-wider opacity-60">TALEB</p><p class="text-[9px] font-display font-bold text-center leading-tight mt-0.5">Skin in<br>the Game</p></div></div>
+      <p class="text-ink-700 text-[10px] font-ui font-medium truncate">Skin in the Game</p>
+      <p class="text-sage-500 text-[9px] font-ui">你读了 Taleb 2 本了</p>
+    </div>
+    <div class="flex-shrink-0 w-[120px]">
+      <div class="aspect-[3/4.2] rounded-lg bc mb-1.5" style="background:linear-gradient(135deg,#2c1810,#5c3a28)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-2"><p class="text-[7px] font-ui tracking-wider opacity-60">CIALDINI</p><p class="text-[9px] font-display font-bold text-center leading-tight mt-0.5">Influence</p></div></div>
+      <p class="text-ink-700 text-[10px] font-ui font-medium truncate">Influence</p>
+      <p class="text-sage-500 text-[9px] font-ui">决策心理学延伸</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="bnav">
+  <div class="ni on" onclick="go('home')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>主页</span></div>
+  <div class="ni" onclick="go('lib')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg><span>书库</span></div>
+  <div class="ni" onclick="go('ai')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>AI</span></div>
+</div>
+</div>
+
+<!-- ========== LIBRARY 书库 ========== -->
+<div class="screen" id="s-lib" data-focus="lib">
+<div class="h-[50px] flex-shrink-0"></div>
+<!-- Header -->
+<div class="px-5 pb-1 flex-shrink-0">
+  <div class="flex items-center justify-between">
+    <h1 class="font-display text-[20px] text-ink-800 font-semibold">书库</h1>
+    <div class="flex items-center gap-2">
+      <button class="w-8 h-8 rounded-full bg-cream-200/60 flex items-center justify-center text-ink-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></button>
+      <button class="w-8 h-8 rounded-full bg-cream-200/60 flex items-center justify-center text-ink-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></button>
+    </div>
+  </div>
+  <!-- Search (tappable, opens AI) -->
+  <div class="mt-2 flex items-center gap-2 bg-cream-50 rounded-xl px-3 py-2 border border-cream-200 cursor-pointer" onclick="go('ai')">
+    <svg class="w-3.5 h-3.5 text-ink-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+    <span class="text-ink-200 text-[11px]">搜索或告诉 AI 你想读什么...</span>
+  </div>
+</div>
+
+<!-- View Mode Tabs -->
+<div class="flex items-center gap-1 px-5 py-2.5 overflow-x-auto hscr flex-shrink-0">
+  <button class="vt px-3 py-1 rounded-full text-[10px] font-ui font-semibold whitespace-nowrap bg-ink-800 text-cream-100" onclick="switchView(this,'shelf')">📚 书架</button>
+  <button class="vt px-3 py-1 rounded-full text-[10px] font-ui font-medium whitespace-nowrap bg-cream-200/60 text-ink-500" onclick="switchView(this,'author')">👤 作者</button>
+  <button class="vt px-3 py-1 rounded-full text-[10px] font-ui font-medium whitespace-nowrap bg-cream-200/60 text-ink-500" onclick="switchView(this,'category')">🏷️ 分类</button>
+  <button class="vt px-3 py-1 rounded-full text-[10px] font-ui font-medium whitespace-nowrap bg-cream-200/60 text-ink-500" onclick="switchView(this,'timeline')">📅 时间线</button>
+  <button class="vt px-3 py-1 rounded-full text-[10px] font-ui font-medium whitespace-nowrap bg-cream-200/60 text-ink-500" onclick="switchView(this,'progress')">📊 进度</button>
+  <button class="vt px-3 py-1 rounded-full text-[10px] font-ui font-medium whitespace-nowrap bg-cream-200/60 text-ink-500" onclick="switchView(this,'connection')">🔗 关联</button>
+</div>
+
+<div class="flex-1 overflow-y-auto scr pb-24">
+
+<!-- VIEW: Shelf (default) -->
+<div class="lib-view px-5" id="v-shelf">
+  <!-- Sub-shelf tabs -->
+  <div class="flex gap-1.5 mb-3 overflow-x-auto hscr -mx-5 px-5">
+    <button class="st px-2.5 py-1 rounded-lg text-[10px] font-ui font-medium whitespace-nowrap bg-ink-700 text-cream-100">全部 12</button>
+    <button class="st px-2.5 py-1 rounded-lg text-[10px] font-ui font-medium whitespace-nowrap bg-cream-100 text-ink-500 border border-cream-200">在读 3</button>
+    <button class="st px-2.5 py-1 rounded-lg text-[10px] font-ui font-medium whitespace-nowrap bg-cream-100 text-ink-500 border border-cream-200">思维方法论 4</button>
+    <button class="st px-2.5 py-1 rounded-lg text-[10px] font-ui font-medium whitespace-nowrap bg-cream-100 text-ink-500 border border-cream-200">文学 3</button>
+    <button class="st px-2.5 py-1 rounded-lg text-[10px] font-ui font-medium whitespace-nowrap text-ink-300 border border-dashed border-ink-200">+ 新建</button>
+  </div>
+  <div class="grid grid-cols-3 gap-x-3 gap-y-3.5">
+    <div onclick="go('detail')"><div class="aspect-[3/4.2] rounded-lg bc mb-1 relative" style="background:linear-gradient(135deg,#2d3436,#636e72)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-2"><p class="text-[7px] font-ui opacity-60">TALEB</p><p class="text-[9px] font-display font-bold text-center leading-tight mt-0.5">Anti-<br>fragile</p></div><div class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/40 text-white text-[7px] font-ui">42%</div></div><p class="text-ink-700 text-[10px] font-ui font-medium truncate">Antifragile</p><p class="text-ink-300 text-[8px] font-ui">Taleb</p></div>
+    <div onclick="go('detail')"><div class="aspect-[3/4.2] rounded-lg bc mb-1 relative" style="background:linear-gradient(135deg,#0c3547,#1a6b8a)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-2"><p class="text-[7px] font-ui opacity-60">KAHNEMAN</p><p class="text-[9px] font-display font-bold text-center leading-tight mt-0.5">Thinking<br>Fast &<br>Slow</p></div><div class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/40 text-white text-[7px] font-ui">28%</div></div><p class="text-ink-700 text-[10px] font-ui font-medium truncate">思考快与慢</p><p class="text-ink-300 text-[8px] font-ui">Kahneman</p></div>
+    <div onclick="go('detail')"><div class="aspect-[3/4.2] rounded-lg bc mb-1 relative" style="background:linear-gradient(135deg,#4a1942,#8e3a7d)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-2"><p class="text-[7px] font-ui opacity-60">MARQUEZ</p><p class="text-[9px] font-display font-bold text-center leading-tight mt-0.5">百年<br>孤独</p></div><div class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/40 text-white text-[7px] font-ui">65%</div></div><p class="text-ink-700 text-[10px] font-ui font-medium truncate">百年孤独</p><p class="text-ink-300 text-[8px] font-ui">马尔克斯</p></div>
+    <div><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#1a1a2e,#16213e)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-2"><p class="text-[7px] font-ui opacity-60">MUNGER</p><p class="text-[9px] font-display font-bold text-center leading-tight mt-0.5">穷查理<br>宝典</p></div></div><p class="text-ink-700 text-[10px] font-ui font-medium truncate">穷查理宝典</p><p class="text-ink-300 text-[8px] font-ui">考夫曼 · ✓</p></div>
+    <div><div class="aspect-[3/4.2] rounded-lg bc mb-1 relative" style="background:linear-gradient(135deg,#2c3e50,#3498db)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-2"><p class="text-[7px] font-ui opacity-60">CLEAR</p><p class="text-[9px] font-display font-bold text-center leading-tight mt-0.5">Atomic<br>Habits</p></div><div class="absolute top-1 right-1 w-3.5 h-3.5 bg-sage-500 rounded-full flex items-center justify-center"><svg class="w-2 h-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div></div><p class="text-ink-700 text-[10px] font-ui font-medium truncate">Atomic Habits</p><p class="text-ink-300 text-[8px] font-ui">Clear · ✓</p></div>
+    <div><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#6b2d2d,#c0392b)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-2"><p class="text-[7px] font-ui opacity-60">刘慈欣</p><p class="text-[9px] font-display font-bold text-center leading-tight mt-0.5">三体</p></div></div><p class="text-ink-700 text-[10px] font-ui font-medium truncate">三体</p><p class="text-ink-300 text-[8px] font-ui">刘慈欣</p></div>
+  </div>
+</div>
+
+<!-- VIEW: Author -->
+<div class="lib-view px-5 hidden" id="v-author">
+  <!-- Taleb -->
+  <div class="mb-4">
+    <div class="flex items-center gap-3 mb-2.5">
+      <div class="w-10 h-10 rounded-full bg-ink-100 flex items-center justify-center text-ink-500 font-display text-xs font-bold">NT</div>
+      <div><p class="text-ink-700 text-xs font-ui font-semibold">Nassim Nicholas Taleb</p><p class="text-ink-400 text-[10px] font-ui">2 本书 · 风险分析学者</p></div>
+    </div>
+    <div class="flex gap-3 ml-[52px]">
+      <div class="w-[56px]"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#2d3436,#636e72)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[8px] font-display font-bold">Anti-<br>fragile</p></div></div><p class="text-ink-600 text-[8px] font-ui truncate">Antifragile</p></div>
+      <div class="w-[56px]"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#5a4a3a,#8b7355)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[8px] font-display font-bold">Black<br>Swan</p></div></div><p class="text-ink-600 text-[8px] font-ui truncate">黑天鹅</p></div>
+    </div>
+  </div>
+  <!-- Clear -->
+  <div class="mb-4">
+    <div class="flex items-center gap-3 mb-2.5">
+      <div class="w-10 h-10 rounded-full bg-ink-100 flex items-center justify-center text-ink-500 font-display text-xs font-bold">JC</div>
+      <div><p class="text-ink-700 text-xs font-ui font-semibold">James Clear</p><p class="text-ink-400 text-[10px] font-ui">1 本书 · 习惯研究者</p></div>
+    </div>
+    <div class="flex gap-3 ml-[52px]">
+      <div class="w-[56px]"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#2c3e50,#3498db)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[8px] font-display font-bold">Atomic<br>Habits</p></div></div><p class="text-ink-600 text-[8px] font-ui truncate">Atomic Habits</p></div>
+    </div>
+  </div>
+  <!-- Kahneman -->
+  <div class="mb-4">
+    <div class="flex items-center gap-3 mb-2.5">
+      <div class="w-10 h-10 rounded-full bg-ink-100 flex items-center justify-center text-ink-500 font-display text-xs font-bold">DK</div>
+      <div><p class="text-ink-700 text-xs font-ui font-semibold">Daniel Kahneman</p><p class="text-ink-400 text-[10px] font-ui">1 本书 · 诺贝尔经济学奖得主</p></div>
+    </div>
+    <div class="flex gap-3 ml-[52px]">
+      <div class="w-[56px]"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#0c3547,#1a6b8a)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[7px] font-display font-bold text-center">Thinking<br>Fast &<br>Slow</p></div></div><p class="text-ink-600 text-[8px] font-ui truncate">思考快与慢</p></div>
+    </div>
+  </div>
+  <!-- Marquez -->
+  <div class="mb-4">
+    <div class="flex items-center gap-3 mb-2.5">
+      <div class="w-10 h-10 rounded-full bg-ink-100 flex items-center justify-center text-ink-500 font-display text-xs font-bold">GM</div>
+      <div><p class="text-ink-700 text-xs font-ui font-semibold">加西亚·马尔克斯</p><p class="text-ink-400 text-[10px] font-ui">1 本书 · 诺贝尔文学奖得主</p></div>
+    </div>
+    <div class="flex gap-3 ml-[52px]">
+      <div class="w-[56px]"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#4a1942,#8e3a7d)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[9px] font-display font-bold">百年<br>孤独</p></div></div><p class="text-ink-600 text-[8px] font-ui truncate">百年孤独</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: Category -->
+<div class="lib-view px-5 hidden" id="v-category">
+  <div class="mb-4"><div class="flex items-center justify-between mb-2"><p class="text-ink-700 text-xs font-ui font-semibold flex items-center gap-1.5">🧠 思维方法论<span class="text-ink-300 font-normal">4</span></p></div>
+    <div class="flex gap-2.5 overflow-x-auto hscr"><div class="w-[56px] flex-shrink-0"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#2d3436,#636e72)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[8px] font-display font-bold">Anti-<br>fragile</p></div></div></div><div class="w-[56px] flex-shrink-0"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#0c3547,#1a6b8a)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[7px] font-display font-bold text-center">Thinking<br>F&S</p></div></div></div><div class="w-[56px] flex-shrink-0"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#1a1a2e,#16213e)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[8px] font-display font-bold">穷查理<br>宝典</p></div></div></div><div class="w-[56px] flex-shrink-0"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#2c3e50,#3498db)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[8px] font-display font-bold">Atomic<br>Habits</p></div></div></div></div></div>
+  <div class="mb-4"><div class="flex items-center justify-between mb-2"><p class="text-ink-700 text-xs font-ui font-semibold flex items-center gap-1.5">📖 文学<span class="text-ink-300 font-normal">3</span></p></div>
+    <div class="flex gap-2.5 overflow-x-auto hscr"><div class="w-[56px] flex-shrink-0"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#4a1942,#8e3a7d)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[9px] font-display font-bold">百年<br>孤独</p></div></div></div><div class="w-[56px] flex-shrink-0"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#6b2d2d,#c0392b)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[9px] font-display font-bold">三体</p></div></div></div><div class="w-[56px] flex-shrink-0"><div class="aspect-[3/4.2] rounded-lg bc mb-1" style="background:linear-gradient(135deg,#5a4a3a,#8b7355)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[8px] font-display font-bold">Black<br>Swan</p></div></div></div></div></div>
+  <div class="mb-4"><div class="flex items-center justify-between mb-2"><p class="text-ink-700 text-xs font-ui font-semibold flex items-center gap-1.5">💻 技术<span class="text-ink-300 font-normal">2</span></p></div>
+    <div class="flex gap-2.5 overflow-x-auto hscr"><div class="w-[56px] flex-shrink-0"><div class="aspect-[3/4.2] rounded-lg bc mb-1 bg-ink-200 flex items-center justify-center"><p class="text-ink-500 text-[7px] font-ui text-center">设计<br>模式</p></div></div><div class="w-[56px] flex-shrink-0"><div class="aspect-[3/4.2] rounded-lg bc mb-1 bg-ink-200 flex items-center justify-center"><p class="text-ink-500 text-[7px] font-ui text-center">Clean<br>Code</p></div></div></div></div>
+</div>
+
+<!-- VIEW: Timeline -->
+<div class="lib-view px-5 hidden" id="v-timeline">
+  <div class="border-l-2 border-cream-300 ml-3 pl-5 space-y-4">
+    <div class="relative"><div class="absolute -left-[27px] top-1 w-3 h-3 rounded-full bg-sage-500 border-2 border-cream-100"></div><p class="text-ink-300 text-[9px] font-ui font-semibold tracking-wide">2026 年 4 月</p><div class="mt-1.5 flex items-center gap-3 bg-white rounded-xl p-2.5 border border-cream-200"><div class="w-[40px] h-[56px] rounded bc flex-shrink-0" style="background:linear-gradient(135deg,#2d3436,#636e72)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[6px] font-display font-bold">Anti-<br>fragile</p></div></div><div><p class="text-ink-700 text-[11px] font-ui font-medium">Antifragile</p><p class="text-ink-400 text-[9px] font-ui">4/2 开始 · 在读 42%</p></div></div></div>
+    <div class="relative"><div class="absolute -left-[27px] top-1 w-3 h-3 rounded-full bg-amber-500 border-2 border-cream-100"></div><p class="text-ink-300 text-[9px] font-ui font-semibold tracking-wide">2026 年 3 月</p><div class="mt-1.5 space-y-2"><div class="flex items-center gap-3 bg-white rounded-xl p-2.5 border border-cream-200"><div class="w-[40px] h-[56px] rounded bc flex-shrink-0" style="background:linear-gradient(135deg,#2c3e50,#3498db)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[6px] font-display font-bold">Atomic<br>Habits</p></div></div><div><p class="text-ink-700 text-[11px] font-ui font-medium">Atomic Habits</p><p class="text-sage-500 text-[9px] font-ui">3/15~3/28 · ✓ 已读完</p></div></div></div></div>
+    <div class="relative"><div class="absolute -left-[27px] top-1 w-3 h-3 rounded-full bg-amber-500 border-2 border-cream-100"></div><p class="text-ink-300 text-[9px] font-ui font-semibold tracking-wide">2026 年 2 月</p><div class="mt-1.5 space-y-2"><div class="flex items-center gap-3 bg-white rounded-xl p-2.5 border border-cream-200"><div class="w-[40px] h-[56px] rounded bc flex-shrink-0" style="background:linear-gradient(135deg,#1a1a2e,#16213e)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[6px] font-display font-bold">穷查理<br>宝典</p></div></div><div><p class="text-ink-700 text-[11px] font-ui font-medium">穷查理宝典</p><p class="text-sage-500 text-[9px] font-ui">2/10~2/28 · ✓ 已读完</p></div></div></div></div>
+  </div>
+</div>
+
+<!-- VIEW: Progress -->
+<div class="lib-view px-5 hidden" id="v-progress">
+  <p class="text-ink-400 text-[10px] font-ui mb-3">按阅读进度排序，看看哪些快读完了</p>
+  <div class="space-y-2.5">
+    <div class="bg-white rounded-xl p-3 border border-cream-200 flex items-center gap-3"><div class="w-[40px] h-[56px] rounded bc flex-shrink-0" style="background:linear-gradient(135deg,#4a1942,#8e3a7d)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[7px] font-display font-bold">百年<br>孤独</p></div></div><div class="flex-1"><p class="text-ink-700 text-[11px] font-ui font-medium">百年孤独</p><div class="flex items-center gap-2 mt-1"><div class="flex-1 h-1.5 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width:65%"></div></div><span class="text-ink-400 text-[10px] font-ui font-medium w-8 text-right">65%</span></div><p class="text-ink-300 text-[9px] font-ui mt-0.5">5 天未读 · 还剩约 3 小时</p></div></div>
+    <div class="bg-white rounded-xl p-3 border border-cream-200 flex items-center gap-3"><div class="w-[40px] h-[56px] rounded bc flex-shrink-0" style="background:linear-gradient(135deg,#2d3436,#636e72)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[7px] font-display font-bold">Anti-<br>fragile</p></div></div><div class="flex-1"><p class="text-ink-700 text-[11px] font-ui font-medium">Antifragile</p><div class="flex items-center gap-2 mt-1"><div class="flex-1 h-1.5 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width:42%"></div></div><span class="text-ink-400 text-[10px] font-ui font-medium w-8 text-right">42%</span></div><p class="text-ink-300 text-[9px] font-ui mt-0.5">今天在读 · 还剩约 5 小时</p></div></div>
+    <div class="bg-white rounded-xl p-3 border border-cream-200 flex items-center gap-3"><div class="w-[40px] h-[56px] rounded bc flex-shrink-0" style="background:linear-gradient(135deg,#0c3547,#1a6b8a)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[6px] font-display font-bold text-center">Thinking<br>F&S</p></div></div><div class="flex-1"><p class="text-ink-700 text-[11px] font-ui font-medium">思考快与慢</p><div class="flex items-center gap-2 mt-1"><div class="flex-1 h-1.5 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width:28%"></div></div><span class="text-ink-400 text-[10px] font-ui font-medium w-8 text-right">28%</span></div><p class="text-ink-300 text-[9px] font-ui mt-0.5">2 天前在读 · 还剩约 8 小时</p></div></div>
+    <div class="bg-sage-500/5 rounded-xl p-3 border border-sage-300/15 flex items-center gap-3"><div class="w-[40px] h-[56px] rounded bc flex-shrink-0" style="background:linear-gradient(135deg,#2c3e50,#3498db)"><div class="w-full h-full flex items-center justify-center text-white"><p class="text-[7px] font-display font-bold">Atomic<br>Habits</p></div></div><div class="flex-1"><p class="text-ink-700 text-[11px] font-ui font-medium">Atomic Habits <span class="text-sage-500">✓</span></p><div class="flex items-center gap-2 mt-1"><div class="flex-1 h-1.5 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-sage-500 rounded-full" style="width:100%"></div></div><span class="text-sage-500 text-[10px] font-ui font-medium w-8 text-right">100%</span></div><p class="text-ink-300 text-[9px] font-ui mt-0.5">3/28 读完 · 24 标注 · 8 笔记</p></div></div>
+  </div>
+</div>
+
+<!-- VIEW: Connection (mini graph) -->
+<div class="lib-view hidden" id="v-connection">
+  <div class="bg-ink-900 rounded-xl mx-5 h-[300px] relative overflow-hidden"><canvas id="connCanvas" class="w-full h-full"></canvas></div>
+  <div class="px-5 mt-3">
+    <p class="text-ink-400 text-[10px] font-ui leading-relaxed">共享概念越多的书距离越近。点击节点查看详情。</p>
+    <div class="mt-2 space-y-1.5">
+      <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-amber-500"></div><p class="text-ink-500 text-[10px] font-ui">Antifragile ↔ 穷查理宝典：4 个共享概念</p></div>
+      <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-sage-500"></div><p class="text-ink-500 text-[10px] font-ui">Atomic Habits ↔ 思考快与慢：3 个共享概念</p></div>
+      <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-blue-400"></div><p class="text-ink-500 text-[10px] font-ui">Antifragile ↔ Atomic Habits：2 个共享概念</p></div>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="bnav">
+  <div class="ni" onclick="go('home')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>主页</span></div>
+  <div class="ni on" onclick="go('lib')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg><span>书库</span></div>
+  <div class="ni" onclick="go('ai')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>AI</span></div>
+</div>
+</div>
+
+<!-- ========== BOOK DETAIL ========== -->
+<div class="screen" id="s-detail" data-focus="detail">
+<div class="h-full flex flex-col bg-cream-100">
+<div class="h-[50px] flex-shrink-0"></div>
+<div class="flex items-center justify-between px-5 py-1.5 flex-shrink-0"><button onclick="go('lib')" class="w-8 h-8 flex items-center justify-center"><svg class="w-5 h-5 text-ink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></button><p class="text-ink-700 text-xs font-ui font-medium">书籍详情</p><div class="w-8"></div></div>
+<div class="flex-1 overflow-y-auto scr pb-6">
+  <div class="px-5 flex gap-3.5 mb-4">
+    <div class="w-[85px] h-[119px] rounded-lg flex-shrink-0 bc" style="background:linear-gradient(135deg,#2d3436,#636e72)"><div class="w-full h-full flex flex-col items-center justify-center text-white p-2"><p class="text-[7px] font-ui tracking-wider opacity-60">NASSIM TALEB</p><p class="text-[11px] font-display font-bold text-center leading-tight mt-0.5">Anti-<br>fragile</p><div class="w-5 h-[1px] bg-amber-400 mt-1"></div></div></div>
+    <div class="flex-1"><h2 class="font-display text-ink-800 text-base font-semibold leading-tight">Antifragile</h2><p class="text-ink-500 text-[11px] font-ui">Things That Gain from Disorder</p><p class="text-ink-400 text-[10px] font-ui mt-0.5">Nassim Nicholas Taleb · 2012</p><div class="flex items-center gap-1.5 mt-1.5"><span class="tag bg-amber-400/15 text-amber-600">方法论</span><span class="tag bg-sage-300/20 text-sage-600">在读 42%</span></div><div class="flex gap-2 mt-2.5"><button class="flex-1 py-2 rounded-lg bg-ink-800 text-cream-100 text-[11px] font-ui font-medium" onclick="go('reader')">继续阅读</button><button class="py-2 px-3 rounded-lg bg-sage-500/10 text-sage-600 text-[11px] font-ui font-medium" onclick="go('ai')">问 AI</button></div></div>
+  </div>
+  <div class="px-5 mb-4"><div class="grid grid-cols-4 gap-2"><div class="bg-white rounded-xl p-2 text-center border border-cream-200"><p class="text-ink-700 text-sm font-ui font-semibold">8</p><p class="text-ink-300 text-[8px] font-ui">天</p></div><div class="bg-white rounded-xl p-2 text-center border border-cream-200"><p class="text-ink-700 text-sm font-ui font-semibold">3h</p><p class="text-ink-300 text-[8px] font-ui">时长</p></div><div class="bg-white rounded-xl p-2 text-center border border-cream-200"><p class="text-ink-700 text-sm font-ui font-semibold">12</p><p class="text-ink-300 text-[8px] font-ui">标注</p></div><div class="bg-white rounded-xl p-2 text-center border border-cream-200"><p class="text-ink-700 text-sm font-ui font-semibold">3</p><p class="text-ink-300 text-[8px] font-ui">笔记</p></div></div></div>
+  <div class="px-5 mb-4"><p class="sec-t">关于作者</p><div class="bg-white rounded-xl p-3.5 border border-cream-200"><div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-full bg-ink-100 flex items-center justify-center text-ink-500 font-display text-xs font-bold">NT</div><div><p class="text-ink-700 text-xs font-ui font-medium">Nassim Nicholas Taleb</p><p class="text-ink-400 text-[9px] font-ui">黎巴嫩裔美籍学者、交易员、作家</p></div></div><p class="text-ink-500 text-[11px] font-reading leading-relaxed">风险分析学者，"不确定性"系列丛书作者。核心主张：拥抱不确定性和波动性，而非试图预测和消除。</p><p class="text-ink-300 text-[9px] font-ui mt-1.5">书架上有他的 2 本书</p></div></div>
+  <div class="px-5 mb-4"><p class="sec-t">成书背景</p><div class="bg-white rounded-xl p-3.5 border border-cream-200"><p class="text-ink-500 text-[11px] font-reading leading-relaxed">写于2012年，背景是2008年金融危机——"太大而不能倒"的机构因脆弱而崩溃。Taleb提出不应追求坚固(robust)，而应追求反脆弱(antifragile)——从混乱中获益。</p><p class="text-sage-500 text-[9px] font-ui mt-1.5 flex items-center gap-1"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> AI 基于全书内容生成</p></div></div>
+  <div class="px-5 mb-4"><p class="sec-t">AI 解读状态</p><div class="bg-sage-500/5 rounded-xl p-3.5 border border-sage-300/20"><div class="flex items-center gap-2.5 mb-2"><div class="w-7 h-7 rounded-full bg-sage-500 flex items-center justify-center"><svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></div><div><p class="text-sage-600 text-[11px] font-ui font-medium">全书索引完成</p><p class="text-sage-400 text-[9px] font-ui">302页 · 47个核心概念</p></div></div><div class="space-y-1 pl-[38px]"><p class="text-ink-400 text-[10px] font-ui">✓ 深度段落解读</p><p class="text-ink-400 text-[10px] font-ui">✓ 全书语境问答</p><p class="text-ink-400 text-[10px] font-ui">✓ 跨书概念关联</p></div></div></div>
+</div>
+</div>
+</div>
+
+<!-- ========== READER ========== -->
+<div class="screen" id="s-reader" data-focus="reader">
+<div class="h-full flex flex-col bg-cream-100">
+<div class="h-[50px] bg-cream-50 flex-shrink-0"></div>
+<div class="flex items-center justify-between px-5 py-1.5 bg-cream-50 border-b border-cream-200 flex-shrink-0"><button onclick="go('detail')" class="w-8 h-8 flex items-center justify-center"><svg class="w-5 h-5 text-ink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></button><div class="text-center"><p class="text-ink-700 text-[11px] font-ui font-medium">Antifragile</p><p class="text-ink-300 text-[9px] font-ui">Ch.5 · The Souk and the Office Building</p></div><button onclick="toggleDP()" class="w-8 h-8 flex items-center justify-center"><svg class="w-5 h-5 text-sage-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></button></div>
+<div class="flex-1 overflow-y-auto scr px-7 py-5">
+  <div class="font-reading text-ink-700 text-[15px] leading-[1.95] tracking-wide">
+    <p class="mb-5 indent-8">The <span class="hl" onclick="showC('anti')">antifragility</span> of some comes necessarily at the expense of the fragility of others. In a system, the weights allocated to each unit need to vary: one needs to suffer losses for the system to improve.</p>
+    <p class="mb-5 indent-8" style="background:rgba(200,149,108,.15);border-radius:4px;padding:2px 4px;margin-left:-4px;margin-right:-4px">Consider that every time you board an airplane, you are safer than the previous time, since the last incident helped improve the system.</p>
+    <p class="mb-5 indent-8">Your local restaurant is fragile; it will eventually shut down. But the collective of local restaurants is <span class="hl" onclick="showC('anti')">antifragile</span> for that very reason. Had it been the case that individual restaurants were immortal, the overall business would <span class="hl" onclick="showC('stag')">stagnate</span>.</p>
+  </div>
+</div>
+<div class="px-5 py-2 bg-cream-50 border-t border-cream-200 flex-shrink-0"><div class="flex items-center justify-between mb-1"><span class="text-ink-300 text-[9px] font-ui">42%</span><span class="text-ink-300 text-[9px] font-ui">127/302</span></div><div class="h-1 bg-cream-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-600 to-amber-400 rounded-full" style="width:42%"></div></div><div class="flex items-center justify-around mt-2"><button class="text-ink-300"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button><button class="text-ink-300"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg></button><button class="text-ink-300"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button><button class="text-sage-500" onclick="toggleDP()"><svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button><button class="text-ink-300"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+<div class="ic" id="iCard"><div class="w-9 h-1 bg-cream-300 rounded mx-auto mb-3"></div><div id="iCB"></div></div>
+<div class="dp" id="dP"><div class="h-[50px] bg-white flex-shrink-0"></div><div class="flex items-center justify-between px-4 py-2 border-b border-cream-200 bg-white flex-shrink-0"><div class="flex items-center gap-2"><div class="w-6 h-6 rounded-full bg-sage-500 flex items-center justify-center"><svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><div><p class="text-ink-700 text-xs font-ui font-medium">AI 深度解读</p><p class="text-sage-400 text-[8px] font-ui">基于全书 302 页语境</p></div></div><button onclick="toggleDP()"><svg class="w-4 h-4 text-ink-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div><div class="flex-1 overflow-y-auto scr p-4 bg-cream-50"><div class="bg-amber-400/10 border-l-2 border-amber-500 rounded-r-lg px-3 py-2 mb-3"><p class="text-ink-600 text-[10px] font-reading italic">"Consider that every time you board an airplane, you are safer..."</p></div><div class="space-y-2.5"><div class="cb cai font-reading text-[12px]"><p class="font-ui font-semibold text-sage-600 text-[9px] mb-1">📖 段落解读</p><p>Taleb用飞机安全说明<strong>系统层面的反脆弱性</strong>。每次空难触发安全改进——失败是系统进化的信号。</p></div><div class="cb cai font-reading text-[12px]"><p class="font-ui font-semibold text-sage-600 text-[9px] mb-1">🔗 跨书关联</p><p>你在<strong>《穷查理宝典》</strong>Ch.8标注过芒格的"反过来想"——本质上也是利用失败来优化系统。<br><br>在<strong>《思考快与慢》</strong>中Kahneman的"事后偏见"是反面——忽略失败信号的价值。</p></div></div></div><div class="p-3 bg-white border-t border-cream-200 flex-shrink-0"><div class="flex items-center gap-2 bg-cream-50 rounded-xl px-3 py-2 border border-cream-200"><input type="text" placeholder="继续追问..." class="flex-1 bg-transparent text-xs text-ink-700 outline-none font-ui placeholder:text-ink-200"><button class="w-6 h-6 rounded-full bg-sage-500 flex items-center justify-center"><svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/></svg></button></div></div></div>
+</div>
+</div>
+
+<!-- ========== AI AGENT ========== -->
+<div class="screen" id="s-ai" data-focus="ai">
+<div class="h-full flex flex-col bg-cream-50">
+<div class="h-[50px] flex-shrink-0"></div>
+<div class="flex items-center justify-between px-5 py-2 flex-shrink-0"><div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-full bg-sage-500 flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><div><p class="text-ink-800 text-sm font-ui font-semibold">AI 阅读助手</p><p class="text-sage-400 text-[9px] font-ui">已索引 5 本书 · 32 条笔记</p></div></div><button class="text-ink-300 text-[10px] font-ui">新对话</button></div>
+<div class="px-5 py-1.5 flex gap-1.5 overflow-x-auto hscr flex-shrink-0">
+  <button class="flex-shrink-0 px-2.5 py-1 rounded-full bg-white border border-cream-200 text-ink-500 text-[10px] font-ui">📚 找新书</button>
+  <button class="flex-shrink-0 px-2.5 py-1 rounded-full bg-white border border-cream-200 text-ink-500 text-[10px] font-ui">💡 解读当前章节</button>
+  <button class="flex-shrink-0 px-2.5 py-1 rounded-full bg-white border border-cream-200 text-ink-500 text-[10px] font-ui">✍️ 写作素材</button>
+  <button class="flex-shrink-0 px-2.5 py-1 rounded-full bg-white border border-cream-200 text-ink-500 text-[10px] font-ui">📊 阅读报告</button>
+  <button class="flex-shrink-0 px-2.5 py-1 rounded-full bg-white border border-cream-200 text-ink-500 text-[10px] font-ui">🗂️ 整理书架</button>
+</div>
+<div class="flex-1 overflow-y-auto scr px-5 py-3 flex flex-col gap-3">
+  <div class="cb cai font-reading text-[12.5px]"><p>Hi 👋 我是你的 AI 阅读助手。一句话告诉我你想做什么——找书、解读、写作、整理，什么都行。</p></div>
+  <div class="cb cus font-reading text-[12.5px]">我想找一本关于习惯养成的英文书</div>
+  <div class="cb cai font-reading text-[12.5px]">
+    <p>从已启用的书源找到几本匹配：</p>
+    <div class="mt-2 space-y-1.5">
+      <div class="bg-white rounded-lg p-2 border border-cream-200"><div class="flex justify-between"><div><p class="text-ink-700 text-[11px] font-ui font-medium">The Power of Habit</p><p class="text-ink-400 text-[9px] font-ui">Duhigg · 2012</p></div><span class="tag bg-sage-300/20 text-sage-600">EPUB</span></div><p class="text-ink-400 text-[9px] font-ui mt-0.5">Z-Library · ⭐4.5 · 推荐</p></div>
+      <div class="bg-white rounded-lg p-2 border border-cream-200"><div class="flex justify-between"><div><p class="text-ink-700 text-[11px] font-ui font-medium">Tiny Habits</p><p class="text-ink-400 text-[9px] font-ui">BJ Fogg · 2019</p></div><span class="tag bg-amber-400/15 text-amber-600">PDF</span></div><p class="text-ink-400 text-[9px] font-ui mt-0.5">Libgen · ⭐4.3</p></div>
+    </div>
+    <p class="mt-2 text-[11px]">推荐 <strong>The Power of Habit</strong>——和你已读的 Atomic Habits 互补，Duhigg 从神经科学角度切入。要下载吗？</p>
+  </div>
+  <div class="cb cus font-reading text-[12.5px]">下载第一本</div>
+  <div class="cb cai font-reading text-[12.5px]">
+    <p>✅ 《The Power of Habit》下载完成（EPUB, 2.3MB）</p>
+    <p class="mt-1">已自动：</p>
+    <ul class="mt-0.5 space-y-0.5 text-[11px]"><li>• 识别元数据，归入「方法论」书架</li><li>• 后台全书索引中（约2分钟）</li><li>• 发现与 Atomic Habits 有 6 个共享概念</li></ul>
+    <div class="mt-2 flex gap-2"><button class="px-3 py-1 rounded-lg bg-ink-800 text-cream-100 text-[10px] font-ui font-medium" onclick="go('reader')">开始阅读</button><button class="px-3 py-1 rounded-lg bg-cream-200 text-ink-600 text-[10px] font-ui" onclick="go('detail')">查看详情</button></div>
+  </div>
+</div>
+<div class="p-3.5 bg-white border-t border-cream-200 flex-shrink-0"><div class="flex items-center gap-2 bg-cream-50 rounded-xl px-3 py-2.5 border border-cream-200"><input type="text" placeholder="说点什么..." class="flex-1 bg-transparent text-sm text-ink-700 outline-none font-ui placeholder:text-ink-200"><button class="w-7 h-7 rounded-full bg-sage-500 flex items-center justify-center flex-shrink-0"><svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/></svg></button></div></div>
+<div class="bnav"><div class="ni" onclick="go('home')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>主页</span></div><div class="ni" onclick="go('lib')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg><span>书库</span></div><div class="ni on" onclick="go('ai')"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>AI</span></div></div>
+</div>
+</div>
+
+<!-- ========== CREATION (from home link) ========== -->
+<div class="screen" id="s-creation" data-focus="creation">
+<div class="h-full flex flex-col bg-cream-100">
+<div class="h-[50px] flex-shrink-0"></div>
+<div class="flex items-center justify-between px-5 py-2 flex-shrink-0"><button onclick="go('home')" class="w-8 h-8 flex items-center justify-center"><svg class="w-5 h-5 text-ink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></button><p class="text-ink-700 text-xs font-ui font-medium">创作工作台</p><button class="px-3 py-1 rounded-lg bg-amber-500 text-white text-[10px] font-ui font-medium">导出</button></div>
+<div class="flex-1 overflow-y-auto scr pb-6">
+  <div class="px-5 mt-1 mb-3"><div class="bg-white rounded-xl p-3.5 border border-cream-200"><p class="text-ink-400 text-[9px] font-ui font-semibold tracking-widest mb-1">选题</p><p class="text-ink-700 text-[13px] font-ui font-medium">如何通过阅读习惯改变认知结构</p><div class="flex items-center gap-1.5 mt-1.5 flex-wrap"><span class="px-2 py-0.5 rounded-md bg-sage-300/20 text-sage-600 text-[9px] font-ui">Atomic Habits</span><span class="px-2 py-0.5 rounded-md bg-sage-300/20 text-sage-600 text-[9px] font-ui">思考快与慢</span><span class="px-2 py-0.5 rounded-md bg-sage-300/20 text-sage-600 text-[9px] font-ui">Antifragile</span></div><div class="flex gap-2 mt-2.5"><button class="px-2.5 py-1 rounded-lg bg-ink-800 text-cream-100 text-[10px] font-ui font-medium">公众号</button><button class="px-2.5 py-1 rounded-lg bg-cream-100 text-ink-500 text-[10px] font-ui border border-cream-200">小红书</button><button class="px-2.5 py-1 rounded-lg bg-cream-100 text-ink-500 text-[10px] font-ui border border-cream-200">知乎</button></div></div></div>
+  <div class="px-5 mb-3"><p class="sec-t">AI 建议结构</p><div class="bg-sage-500/5 rounded-xl p-3.5 border border-sage-300/15"><div class="space-y-1.5"><div class="flex items-start gap-2"><span class="w-4 h-4 rounded-full bg-ink-800 text-cream-100 text-[8px] font-ui font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span><div><p class="text-ink-600 text-[11px] font-ui font-medium">你以为在"坚持"，其实在"变成"</p><p class="text-ink-400 text-[9px] font-ui">引言 · 颠覆切入</p></div></div><div class="flex items-start gap-2"><span class="w-4 h-4 rounded-full bg-ink-800 text-cream-100 text-[8px] font-ui font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span><div><p class="text-ink-600 text-[11px] font-ui font-medium">Clear 的身份驱动：不是做什么，是成为谁</p><p class="text-ink-400 text-[9px] font-ui">核心论点 · 4处标注</p></div></div><div class="flex items-start gap-2"><span class="w-4 h-4 rounded-full bg-ink-800 text-cream-100 text-[8px] font-ui font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</span><div><p class="text-ink-600 text-[11px] font-ui font-medium">Kahneman 的解释：系统1自动化</p><p class="text-ink-400 text-[9px] font-ui">科学支撑</p></div></div><div class="flex items-start gap-2"><span class="w-4 h-4 rounded-full bg-ink-800 text-cream-100 text-[8px] font-ui font-bold flex items-center justify-center flex-shrink-0 mt-0.5">4</span><div><p class="text-ink-600 text-[11px] font-ui font-medium">Taleb 的推论：Skin in the Game</p><p class="text-ink-400 text-[9px] font-ui">跨领域验证</p></div></div><div class="flex items-start gap-2"><span class="w-4 h-4 rounded-full bg-ink-800 text-cream-100 text-[8px] font-ui font-bold flex items-center justify-center flex-shrink-0 mt-0.5">5</span><div><p class="text-ink-600 text-[11px] font-ui font-medium">你的下一个身份投票是什么？</p><p class="text-ink-400 text-[9px] font-ui">行动引导</p></div></div></div></div></div>
+  <div class="px-5 mb-3"><p class="sec-t">素材库 <span class="text-ink-200 font-normal">14 条相关</span></p>
+    <div class="bg-white rounded-xl p-3 border border-cream-200 mb-2"><div class="flex items-center gap-1.5 mb-1"><span class="tag bg-amber-400/15 text-amber-600">金句</span></div><p class="font-reading text-ink-700 text-[11px] italic">"Every action you take is a vote for the type of person you wish to become."</p><p class="text-ink-300 text-[9px] font-ui mt-1">Atomic Habits · Ch.2</p></div>
+    <div class="bg-white rounded-xl p-3 border border-cream-200 mb-2"><div class="flex items-center gap-1.5 mb-1"><span class="tag bg-sage-300/20 text-sage-600">心得</span></div><p class="font-reading text-ink-700 text-[11px]">身份认同可能是让系统1接管新行为的关键。</p><p class="text-ink-300 text-[9px] font-ui mt-1">读后对话 · 4/10</p></div>
+    <div class="bg-white rounded-xl p-3 border border-cream-200 mb-2"><div class="flex items-center gap-1.5 mb-1"><span class="tag bg-blue-400/15 text-blue-600">跨书对比</span></div><div class="space-y-1"><div class="flex gap-1.5"><div class="w-0.5 rounded-full bg-amber-400 flex-shrink-0"></div><p class="text-ink-500 text-[10px] font-ui"><strong>Clear</strong>：行为是身份的投票</p></div><div class="flex gap-1.5"><div class="w-0.5 rounded-full bg-blue-400 flex-shrink-0"></div><p class="text-ink-500 text-[10px] font-ui"><strong>Kahneman</strong>：重复进入快速通道</p></div><div class="flex gap-1.5"><div class="w-0.5 rounded-full bg-red-400 flex-shrink-0"></div><p class="text-ink-500 text-[10px] font-ui"><strong>Taleb</strong>：真正投入触发学习</p></div></div></div>
+  </div>
+  <div class="px-5"><p class="sec-t">AI 初稿预览</p><div class="bg-amber-400/5 rounded-xl p-3.5 border border-amber-400/15"><p class="font-reading text-ink-600 text-[12px] leading-relaxed">"你有没有注意到一个有趣的现象——那些真正养成了好习惯的人，从来不说'我在坚持'？</p><p class="font-reading text-ink-600 text-[12px] leading-relaxed mt-1.5">James Clear 在《Atomic Habits》里说了一句让我至今记忆犹新的话：<em>Every action you take is a vote for the type of person you wish to become</em>..."</p><div class="flex items-center justify-between mt-2.5"><p class="text-ink-300 text-[9px] font-ui">预计 1800 字 · 公众号长文</p><button class="text-amber-600 text-[10px] font-ui font-medium">全文编辑 →</button></div></div></div>
+</div>
+</div>
+</div>
+
+<!-- ========== ME 我的 ========== -->
+<div class="screen" id="s-me" data-focus="me">
+<div class="h-full flex flex-col bg-cream-100">
+<div class="h-[50px] flex-shrink-0"></div>
+<div class="flex items-center px-5 py-1.5 flex-shrink-0"><button onclick="go('home')" class="w-8 h-8 flex items-center justify-center"><svg class="w-5 h-5 text-ink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></button></div>
+<div class="flex-1 overflow-y-auto scr pb-6">
+  <div class="px-5 py-3 flex items-center gap-3.5"><div class="w-14 h-14 rounded-2xl bg-amber-500 flex items-center justify-center text-white font-display text-xl font-bold shadow-md">W</div><div><h2 class="font-display text-ink-800 text-lg font-semibold">Zhou Wei</h2><p class="text-ink-400 text-[11px] font-ui">标准版会员 · 到期 2027/03</p><p class="text-sage-500 text-[9px] font-ui mt-0.5">AI 已陪伴你阅读 126 天</p></div></div>
+  <div class="px-5 mb-4"><div class="grid grid-cols-4 gap-2"><div class="bg-white rounded-xl p-2.5 text-center border border-cream-200"><p class="text-ink-700 text-base font-display font-bold">12</p><p class="text-ink-300 text-[8px] font-ui">藏书</p></div><div class="bg-white rounded-xl p-2.5 text-center border border-cream-200"><p class="text-ink-700 text-base font-display font-bold">32</p><p class="text-ink-300 text-[8px] font-ui">笔记</p></div><div class="bg-white rounded-xl p-2.5 text-center border border-cream-200"><p class="text-ink-700 text-base font-display font-bold">48h</p><p class="text-ink-300 text-[8px] font-ui">阅读</p></div><div class="bg-white rounded-xl p-2.5 text-center border border-cream-200"><p class="text-ink-700 text-base font-display font-bold">6.2k</p><p class="text-ink-300 text-[8px] font-ui">词汇量</p></div></div></div>
+  <div class="px-5 mb-4"><p class="sec-t">AI 对你的理解</p><div class="bg-sage-500/5 rounded-xl p-3.5 border border-sage-300/15 space-y-2.5"><div class="flex items-start gap-2.5"><span class="text-sm">📚</span><div><p class="text-ink-600 text-[11px] font-ui font-medium">阅读偏好</p><p class="text-ink-400 text-[10px] font-ui">偏爱思维方法论和认知科学，对跨领域关联有强烈兴趣</p></div></div><div class="flex items-start gap-2.5"><span class="text-sm">🧠</span><div><p class="text-ink-600 text-[11px] font-ui font-medium">认知特点</p><p class="text-ink-400 text-[10px] font-ui">善于跨书联想，深度思考型读者</p></div></div><div class="flex items-start gap-2.5"><span class="text-sm">📝</span><div><p class="text-ink-600 text-[11px] font-ui font-medium">英文水平</p><p class="text-ink-400 text-[10px] font-ui">中高级（约6,200词汇），查词集中在学术概念类</p></div></div><div class="flex items-start gap-2.5"><span class="text-sm">💬</span><div><p class="text-ink-600 text-[11px] font-ui font-medium">对话偏好</p><p class="text-ink-400 text-[10px] font-ui">喜欢启发式提问，对苏格拉底式对话响应积极</p></div></div><button class="text-sage-600 text-[10px] font-ui font-medium">修正画像 →</button></div></div>
+  <div class="px-5"><div class="bg-white rounded-xl border border-cream-200 divide-y divide-cream-200"><div class="px-4 py-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="text-sm">🔌</span><span class="text-ink-700 text-xs font-ui">插件管理</span></div><div class="flex items-center gap-1"><span class="text-ink-300 text-[9px] font-ui">3 已安装</span><svg class="w-4 h-4 text-ink-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div></div><div class="px-4 py-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="text-sm">📱</span><span class="text-ink-700 text-xs font-ui">多端同步</span></div><div class="flex items-center gap-1"><span class="text-sage-500 text-[9px] font-ui">2 台设备</span><svg class="w-4 h-4 text-ink-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div></div><div class="px-4 py-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="text-sm">💳</span><span class="text-ink-700 text-xs font-ui">订阅管理</span></div><div class="flex items-center gap-1"><span class="text-amber-500 text-[9px] font-ui">标准版</span><svg class="w-4 h-4 text-ink-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div></div><div class="px-4 py-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="text-sm">🎨</span><span class="text-ink-700 text-xs font-ui">阅读器外观</span></div><svg class="w-4 h-4 text-ink-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div><div class="px-4 py-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="text-sm">📤</span><span class="text-ink-700 text-xs font-ui">数据导出</span></div><svg class="w-4 h-4 text-ink-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div><div class="px-4 py-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="text-sm">🔒</span><span class="text-ink-700 text-xs font-ui">隐私与安全</span></div><svg class="w-4 h-4 text-ink-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div></div></div>
+</div>
+</div>
+</div>
+
+</div></div>
+
+<script>
+let cur='home';
+const S=['home','lib','ai','detail','reader','creation','me'];
+
+function go(id){if(id===cur)return;document.getElementById('s-'+cur)?.classList.remove('on');document.getElementById('s-'+id)?.classList.add('on');cur=id;hideC();hideDP();history.replaceState(null,null,'#'+id);if(id==='lib')setTimeout(()=>initConn(),200);if(id==='home')setTimeout(initMini,100)}
+
+// Library views
+function switchView(el,v){document.querySelectorAll('.vt').forEach(b=>{b.className='vt px-3 py-1 rounded-full text-[10px] font-ui font-medium whitespace-nowrap bg-cream-200/60 text-ink-500'});el.className='vt px-3 py-1 rounded-full text-[10px] font-ui font-semibold whitespace-nowrap bg-ink-800 text-cream-100';document.querySelectorAll('.lib-view').forEach(x=>x.classList.add('hidden'));document.getElementById('v-'+v)?.classList.remove('hidden');if(v==='connection')setTimeout(initConn,100)}
+
+// Instant card
+const W={anti:{w:'antifragility',ph:'/ˌæn.ti.frəˈdʒɪl.ə.ti/',p:'n.',z:'反脆弱性',c:'系统面对冲击时不仅不崩溃，反而变得更强。与韧性不同——韧性是恢复原状，反脆弱是超越原状。'},stag:{w:'stagnate',ph:'/ˈstæɡ.neɪt/',p:'v.',z:'停滞不前',c:'如果个体餐厅永远不倒闭，整个行业就会停滞——弱者永远不会被替代。'}};
+function showC(k){const d=W[k];if(!d)return;document.getElementById('iCB').innerHTML=`<div class="flex items-center justify-between mb-2"><div><div class="flex items-center gap-2"><span class="font-display text-ink-800 text-lg font-semibold">${d.w}</span><span class="text-ink-300 text-[10px] font-ui">${d.p}</span></div><p class="text-ink-400 text-[10px] font-ui">${d.ph}</p></div><button class="w-8 h-8 rounded-full bg-amber-400/15 flex items-center justify-center text-amber-600"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></button></div><div class="bg-cream-100 rounded-lg px-3 py-2 mb-2"><p class="text-ink-400 text-[9px] font-ui font-semibold tracking-widest mb-0.5">释义</p><p class="text-ink-700 text-sm font-ui font-medium">${d.z}</p></div><div class="mb-2.5"><p class="text-ink-400 text-[9px] font-ui font-semibold tracking-widest mb-0.5">本书语境</p><p class="text-ink-500 text-[11px] font-reading leading-relaxed">${d.c}</p></div><div class="flex gap-2"><button class="flex-1 py-1.5 rounded-lg bg-cream-100 text-ink-500 text-[10px] font-ui font-medium">加入生词本</button><button class="flex-1 py-1.5 rounded-lg bg-sage-500 text-white text-[10px] font-ui font-medium" onclick="hideC()">知道了</button></div>`;document.getElementById('iCard').classList.add('show')}
+function hideC(){document.getElementById('iCard')?.classList.remove('show')}
+function toggleDP(){document.getElementById('dP').classList.toggle('show')}
+function hideDP(){document.getElementById('dP')?.classList.remove('show')}
+
+// Graphs
+function drawGraph(canvas,w,h,nodes,edges){
+  const x=canvas.getContext('2d');let t=0;
+  (function d(){x.clearRect(0,0,w,h);t+=.005;
+  edges.forEach(([a,b])=>{x.beginPath();x.moveTo(nodes[a].x,nodes[a].y);x.lineTo(nodes[b].x,nodes[b].y);x.strokeStyle='rgba(200,149,108,.12)';x.lineWidth=1;x.stroke()});
+  nodes.forEach((n,i)=>{const p=Math.sin(t*2+i*.8)*1.5;const g=x.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r+6+p);g.addColorStop(0,n.c+'25');g.addColorStop(1,n.c+'00');x.beginPath();x.arc(n.x,n.y,n.r+6+p,0,Math.PI*2);x.fillStyle=g;x.fill();x.beginPath();x.arc(n.x,n.y,n.r,0,Math.PI*2);x.fillStyle=n.t==='b'?n.c:n.c+'20';x.fill();x.strokeStyle=n.c+'40';x.lineWidth=1;x.stroke();x.fillStyle=n.t==='b'?'#fff':'#2d2622';x.font=(n.r>14?9:7)+'px "DM Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';n.l.split('\n').forEach((l,li,a)=>{x.fillText(l,n.x,n.y+(li-(a.length-1)/2)*10)})});
+  requestAnimationFrame(d)})()}
+
+function initMini(){
+  const c=document.getElementById('miniGraph');if(!c)return;const r=c.parentElement.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;c.style.width=r.width+'px';c.style.height=r.height+'px';const x=c.getContext('2d');x.scale(2,2);const w=r.width,h=r.height;
+  drawGraph(c,w,h,[
+    {x:w*.5,y:h*.3,r:16,l:'反脆弱性',c:'#c8956c',t:'c'},{x:w*.2,y:h*.25,r:13,l:'Antifragile',c:'#636e72',t:'b'},{x:w*.8,y:h*.2,r:13,l:'穷查理宝典',c:'#16213e',t:'b'},{x:w*.3,y:h*.6,r:14,l:'身份驱动',c:'#c8956c',t:'c'},{x:w*.7,y:h*.55,r:14,l:'逆向思维',c:'#c8956c',t:'c'},{x:w*.15,y:h*.7,r:12,l:'Atomic\nHabits',c:'#2c3e50',t:'b'},{x:w*.5,y:h*.7,r:11,l:'系统1',c:'#7d8c6e',t:'c'},{x:w*.85,y:h*.65,r:12,l:'思考快与慢',c:'#0c3547',t:'b'}
+  ],[[0,1],[0,2],[0,4],[3,5],[3,6],[4,2],[6,7],[0,3]])}
+
+function initConn(){
+  const c=document.getElementById('connCanvas');if(!c)return;const r=c.parentElement.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;c.style.width=r.width+'px';c.style.height=r.height+'px';const x=c.getContext('2d');x.scale(2,2);const w=r.width,h=r.height;
+  drawGraph(c,w,h,[
+    {x:w*.3,y:h*.25,r:22,l:'Antifragile',c:'#636e72',t:'b'},{x:w*.7,y:h*.2,r:22,l:'穷查理宝典',c:'#16213e',t:'b'},{x:w*.25,y:h*.6,r:22,l:'Atomic\nHabits',c:'#2c3e50',t:'b'},{x:w*.75,y:h*.55,r:22,l:'思考快与慢',c:'#0c3547',t:'b'},{x:w*.5,y:h*.8,r:18,l:'百年孤独',c:'#8e3a7d',t:'b'},{x:w*.5,y:h*.4,r:12,l:'4',c:'#c8956c',t:'c'},{x:w*.5,y:h*.58,r:10,l:'3',c:'#7d8c6e',t:'c'},{x:w*.38,y:h*.42,r:8,l:'2',c:'#c8956c',t:'c'}
+  ],[[0,5,],[1,5],[2,6],[3,6],[0,7],[2,7]])}
+
+document.addEventListener('click',e=>{const c=document.getElementById('iCard');if(c?.classList.contains('show')&&!c.contains(e.target)&&!e.target.classList.contains('hl'))hideC()});
+
+function init(){const h=location.hash.replace('#',''),p=new URLSearchParams(location.search),f=p.get('focus');const t=f||h||'home';if(S.includes(t)){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+t)?.classList.add('on');cur=t}if(f&&p.get('sandbox')==='true')document.querySelectorAll('.bnav').forEach(n=>{n.style.pointerEvents='none';n.style.opacity='.3'});if(t==='home')setTimeout(initMini,100)}
+window.addEventListener('load',init);
+window.addEventListener('hashchange',()=>{const h=location.hash.replace('#','');if(S.includes(h))go(h)});
+</script>
+</body>
+</html>
