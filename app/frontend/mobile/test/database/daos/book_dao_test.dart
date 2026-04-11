@@ -245,5 +245,76 @@ void main() {
       expect(book.aiIndexStatus, 'pending');
       expect(book.needsSync, true);
     });
+
+    test('getDistinctCategories 应返回去重的分类列表', () async {
+      await dao.upsert(testBook(id: 'b1', category: '小说'));
+      await dao.upsert(testBook(id: 'b2', category: '技术'));
+      await dao.upsert(testBook(id: 'b3', category: '小说')); // 重复分类
+      await dao.upsert(testBook(id: 'b4')); // 无分类
+
+      final categories = await dao.getDistinctCategories();
+
+      expect(categories, hasLength(2));
+      expect(categories, contains('小说'));
+      expect(categories, contains('技术'));
+    });
+
+    test('getDistinctCategories 应按字母排序', () async {
+      await dao.upsert(testBook(id: 'b1', category: '哲学'));
+      await dao.upsert(testBook(id: 'b2', category: '技术'));
+      await dao.upsert(testBook(id: 'b3', category: '小说'));
+
+      final categories = await dao.getDistinctCategories();
+
+      // 中文按 Unicode 排序
+      expect(categories, orderedEquals(['哲学', '小说', '技术']));
+    });
+
+    test('getDistinctCategories 空数据库应返回空列表', () async {
+      final categories = await dao.getDistinctCategories();
+      expect(categories, isEmpty);
+    });
+
+    test('getDistinctCategories 应排除软删除的书籍分类', () async {
+      await dao.upsert(testBook(id: 'b1', category: '小说'));
+      await dao.upsert(testBook(id: 'b2', category: '技术'));
+      await dao.softDelete('b2');
+
+      final categories = await dao.getDistinctCategories();
+
+      expect(categories, hasLength(1));
+      expect(categories.first, '小说');
+    });
+
+    test('watchBooksByCategory null 分类应返回全部活跃书籍', () async {
+      await dao.upsert(testBook(id: 'b1', category: '小说'));
+      await dao.upsert(testBook(id: 'b2', category: '技术'));
+
+      final books = await dao.watchBooksByCategory(null).first;
+
+      expect(books, hasLength(2));
+    });
+
+    test('watchBooksByCategory 指定分类应只返回匹配书籍', () async {
+      await dao.upsert(testBook(id: 'b1', category: '小说'));
+      await dao.upsert(testBook(id: 'b2', category: '技术'));
+      await dao.upsert(testBook(id: 'b3', category: '小说'));
+
+      final books = await dao.watchBooksByCategory('小说').first;
+
+      expect(books, hasLength(2));
+      expect(books.every((b) => b.category == '小说'), isTrue);
+    });
+
+    test('watchBooksByCategory 应排除软删除的书籍', () async {
+      await dao.upsert(testBook(id: 'b1', category: '小说'));
+      await dao.upsert(testBook(id: 'b2', category: '小说'));
+      await dao.softDelete('b2');
+
+      final books = await dao.watchBooksByCategory('小说').first;
+
+      expect(books, hasLength(1));
+      expect(books.first.id, 'b1');
+    });
   });
 }

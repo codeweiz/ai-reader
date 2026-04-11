@@ -68,4 +68,28 @@ class BookDao extends DatabaseAccessor<AppDatabase>
           ..where((b) => b.title.like(pattern) | b.author.like(pattern)))
         .get();
   }
+
+  /// 获取所有未删除书籍的去重分类列表
+  Future<List<String>> getDistinctCategories() async {
+    final results = await (selectActive()..where((b) => b.category.isNotNull()))
+        .get();
+    final categories = results
+        .map((b) => b.category)
+        .whereType<String>()
+        .toSet()
+        .toList();
+    categories.sort();
+    return categories;
+  }
+
+  /// 监听按分类筛选的未删除书籍
+  Stream<List<BookEntry>> watchBooksByCategory(String? category) {
+    if (category == null) {
+      return watchAllActive();
+    }
+    return (selectActive()
+          ..where((b) => b.category.equals(category))
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+        .watch();
+  }
 }

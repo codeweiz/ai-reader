@@ -69,4 +69,108 @@ void main() {
       expect(book, isNull);
     });
   });
+
+  group('libraryViewModeProvider', () {
+    test('初始值应为 grid', () {
+      final mode = container.read(libraryViewModeProvider);
+      expect(mode, LibraryViewMode.grid);
+    });
+
+    test('切换为 list 后应返回 list', () {
+      container.read(libraryViewModeProvider.notifier).state =
+          LibraryViewMode.list;
+      final mode = container.read(libraryViewModeProvider);
+      expect(mode, LibraryViewMode.list);
+    });
+  });
+
+  group('librarySearchQueryProvider', () {
+    test('初始值应为空字符串', () {
+      final query = container.read(librarySearchQueryProvider);
+      expect(query, '');
+    });
+
+    test('设置搜索词后应返回该值', () {
+      container.read(librarySearchQueryProvider.notifier).state = '测试';
+      final query = container.read(librarySearchQueryProvider);
+      expect(query, '测试');
+    });
+  });
+
+  group('libraryFilterCategoryProvider', () {
+    test('初始值应为 null（全部分类）', () {
+      final category = container.read(libraryFilterCategoryProvider);
+      expect(category, isNull);
+    });
+
+    test('设置分类后应返回该值', () {
+      container.read(libraryFilterCategoryProvider.notifier).state = '小说';
+      final category = container.read(libraryFilterCategoryProvider);
+      expect(category, '小说');
+    });
+  });
+
+  group('bookSearchProvider', () {
+    test('空关键词应返回空列表', () async {
+      final results = await container.read(bookSearchProvider('').future);
+      expect(results, isEmpty);
+    });
+
+    test('搜索应返回匹配的书籍', () async {
+      final dao = BookDao(db);
+      await dao.upsert(testBook(id: 'b1', title: '人间失格'));
+      await dao.upsert(testBook(id: 'b2', title: '挪威的森林'));
+
+      final results = await container.read(bookSearchProvider('人间').future);
+
+      expect(results, hasLength(1));
+      expect(results.first.title, '人间失格');
+    });
+  });
+
+  group('bookCategoriesProvider', () {
+    test('空数据库应返回空列表', () async {
+      final categories = await container.read(bookCategoriesProvider.future);
+      expect(categories, isEmpty);
+    });
+
+    test('应返回去重的分类列表', () async {
+      final dao = BookDao(db);
+      await dao.upsert(testBook(id: 'b1', category: '小说'));
+      await dao.upsert(testBook(id: 'b2', category: '技术'));
+      await dao.upsert(testBook(id: 'b3', category: '小说'));
+
+      final categories = await container.read(bookCategoriesProvider.future);
+
+      expect(categories, hasLength(2));
+      expect(categories, contains('小说'));
+      expect(categories, contains('技术'));
+    });
+  });
+
+  group('filteredBookListProvider', () {
+    test('无筛选时应返回全部书籍', () async {
+      final dao = BookDao(db);
+      await dao.upsert(testBook(id: 'b1', category: '小说'));
+      await dao.upsert(testBook(id: 'b2', category: '技术'));
+
+      final books = await container.read(filteredBookListProvider.future);
+
+      expect(books, hasLength(2));
+    });
+
+    test('按分类筛选应只返回匹配的书籍', () async {
+      final dao = BookDao(db);
+      await dao.upsert(testBook(id: 'b1', category: '小说'));
+      await dao.upsert(testBook(id: 'b2', category: '技术'));
+
+      // 设置筛选分类
+      container.read(libraryFilterCategoryProvider.notifier).state = '小说';
+
+      final books = await container.read(filteredBookListProvider.future);
+
+      expect(books, hasLength(1));
+      expect(books.first.category, '小说');
+    });
+  });
 }

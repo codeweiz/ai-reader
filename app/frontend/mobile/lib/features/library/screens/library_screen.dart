@@ -1,42 +1,279 @@
 /// 书库页面
 ///
-/// 展示用户的书籍收藏，支持多视图切换（书架/作者/分类/时间线/进度/关系）。
-/// 空状态使用情感化文案引导用户开始阅读。
+/// 展示用户的书籍收藏，支持网格/列表视图切换、
+/// 搜索和分类筛选。空状态使用情感化文案引导用户开始阅读。
 library;
 
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/constants.dart';
+import '../../../database/database.dart';
+import '../../../providers/book_provider.dart';
+import '../../../providers/database_provider.dart';
+import '../../../providers/reading_provider.dart';
+import '../../../router/app_router.dart';
 import '../../../widgets/empty_state.dart';
+import '../widgets/book_grid_card.dart';
+import '../widgets/book_list_tile.dart';
+import '../widgets/category_filter_bar.dart';
 
 /// 书库 — 你的个人书架
-class LibraryScreen extends StatelessWidget {
+class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
 
   @override
+  ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+  bool _isSearching = false;
+  final _searchController = TextEditingController();
+  Timer? _debounceTimer;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _debounceTimer?.cancel();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      ref.read(librarySearchQueryProvider.notifier).state = query;
+    });
+  }
+
+  void _toggleSearch() {
+    setState(() {
+      _isSearching = !_isSearching;
+      if (!_isSearching) {
+        _searchController.clear();
+        ref.read(librarySearchQueryProvider.notifier).state = '';
+      }
+    });
+  }
+
+  void _toggleViewMode() {
+    final current = ref.read(libraryViewModeProvider);
+    ref
+        .read(libraryViewModeProvider.notifier)
+        .state = current == LibraryViewMode.grid
+        ? LibraryViewMode.list
+        : LibraryViewMode.grid;
+  }
+
+  Future<void> _deleteBook(String bookId) async {
+    await ref.read(bookDaoProvider).softDelete(bookId);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final searchQuery = ref.watch(librarySearchQueryProvider);
+    final isSearchActive = searchQuery.isNotEmpty;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('书库'),
-        actions: [
-          IconButton(
-            onPressed: () {
-              // 后续实现：搜索书籍
-            },
-            icon: const Icon(Icons.search),
-          ),
-          IconButton(
-            onPressed: () {
-              // 后续实现：切换视图模式
-            },
-            icon: const Icon(Icons.grid_view_rounded),
-          ),
-        ],
-      ),
-      body: const EmptyState(
-        icon: Icons.library_books_outlined,
-        message: '你的阅读之旅，从第一本书开始。\n告诉 AI 你想读什么，或导入一本书。',
-        actionLabel: '导入书籍',
-      ),
+      appBar: _buildAppBar(context),
+      body: isSearchActive
+          ? _SearchResults(query: searchQuery, onDelete: _deleteBook)
+          : _LibraryBody(onDelete: _deleteBook),
     );
+  }
+
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    final viewMode = ref.watch(libraryViewModeProvider);
+
+    if (_isSearching) {
+      return AppBar(
+        leading: IconButton(
+          onPressed: _toggleSearch,
+          icon: const Icon(Icons.arrow_back),
+        ),
+        title: TextField(
+          controller: _searchController,
+          autofocus: true,
+          onChanged: _onSearchChanged,
+          decoration: const InputDecoration(
+            hintText: '搜索书名或作者...',
+            border: InputBorder.none,
+          ),
+        ),
+        actions: [
+          if (_searchController.text.isNotEmpty)
+            IconButton(
+              onPressed: () {
+                _searchController.clear();
+                ref.read(librarySearchQueryProvider.notifier).state = '';
+              },
+              icon: const Icon(Icons.close),
+            ),
+        ],
+      );
+    }
+
+    return AppBar(
+      title: const Text('书库'),
+      actions: [
+        IconButton(
+          onPressed: _toggleSearch,
+          icon: const Icon(Icons.search),
+          tooltip: '搜索书籍',
+        ),
+        IconButton(
+          onPressed: _toggleViewMode,
+          icon: Icon(
+            viewMode == LibraryViewMode.grid
+                ? Icons.view_list_rounded
+                : Icons.grid_view_rounded,
+          ),
+          tooltip: viewMode == LibraryViewMode.grid ? '列表视图' : '网格视图',
+        ),
+      ],
+    );
+  }
+}
+
+/// 书库主体内容（带分类筛选）
+class _LibraryBody extends ConsumerWidget {
+  const _LibraryBody({required this.onDelete});
+
+  final Future<void> Function(String) onDelete;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final booksAsync = ref.watch(filteredBookListProvider);
+
+    return Column(
+      children: [
+        const CategoryFilterBar(),
+        Expanded(
+          child: booksAsync.when(
+            data: (books) => books.isEmpty
+                ? _buildEmptyState(context)
+                : _BookListContent(books: books, onDelete: onDelete),
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => Center(child: Text('出了点小问题，再试一次吧')),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return EmptyState(
+      icon: Icons.auto_stories,
+      message: '你的阅读之旅，从第一本书开始',
+      actionLabel: '告诉 AI 你想读什么',
+      onAction: () => context.go(AppRoutes.ai),
+    );
+  }
+}
+
+/// 搜索结果列表
+class _SearchResults extends ConsumerWidget {
+  const _SearchResults({required this.query, required this.onDelete});
+
+  final String query;
+  final Future<void> Function(String) onDelete;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final resultsAsync = ref.watch(bookSearchProvider(query));
+
+    return resultsAsync.when(
+      data: (books) {
+        if (books.isEmpty) {
+          return EmptyState(
+            icon: Icons.search_off_rounded,
+            message: '没有找到相关书籍\n换个关键词试试？',
+          );
+        }
+        return _BookListContent(books: books, onDelete: onDelete);
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (_, __) => const Center(child: Text('搜索出了点问题')),
+    );
+  }
+}
+
+/// 书籍列表/网格内容 — 根据视图模式切换
+class _BookListContent extends ConsumerWidget {
+  const _BookListContent({required this.books, required this.onDelete});
+
+  final List<BookEntry> books;
+  final Future<void> Function(String) onDelete;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final viewMode = ref.watch(libraryViewModeProvider);
+
+    if (viewMode == LibraryViewMode.list) {
+      return ListView.separated(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        itemCount: books.length,
+        separatorBuilder: (_, __) => const Divider(height: 1, indent: 88),
+        itemBuilder: (context, index) {
+          final book = books[index];
+          return _BookListItemWithProgress(
+            book: book,
+            onDelete: () => onDelete(book.id),
+          );
+        },
+      );
+    }
+
+    return GridView.builder(
+      padding: const EdgeInsets.all(16),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: kLibraryGridColumns,
+        childAspectRatio: 0.55,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+      ),
+      itemCount: books.length,
+      itemBuilder: (context, index) {
+        final book = books[index];
+        return _BookGridItemWithProgress(
+          book: book,
+          onDelete: () => onDelete(book.id),
+        );
+      },
+    );
+  }
+}
+
+/// 网格卡片 — 自动关联阅读进度
+class _BookGridItemWithProgress extends ConsumerWidget {
+  const _BookGridItemWithProgress({required this.book, required this.onDelete});
+
+  final BookEntry book;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final progressAsync = ref.watch(readingProgressProvider(book.id));
+    final progress = progressAsync.valueOrNull?.currentPosition;
+
+    return BookGridCard(book: book, progress: progress, onDelete: onDelete);
+  }
+}
+
+/// 列表条目 — 自动关联阅读进度
+class _BookListItemWithProgress extends ConsumerWidget {
+  const _BookListItemWithProgress({required this.book, required this.onDelete});
+
+  final BookEntry book;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final progressAsync = ref.watch(readingProgressProvider(book.id));
+    final progress = progressAsync.valueOrNull?.currentPosition;
+
+    return BookListTile(book: book, progress: progress, onDelete: onDelete);
   }
 }
