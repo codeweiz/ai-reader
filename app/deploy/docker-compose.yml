@@ -1,0 +1,118 @@
+# AI-Reader Docker Compose 编排
+# 5 个核心服务：app、agent、postgres、redis、qdrant
+
+services:
+  # FastAPI 后端 + Celery Worker
+  ai-reader-app:
+    build:
+      context: ../backend/server
+      dockerfile: Dockerfile
+    container_name: ai-reader-app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - READER_DATABASE_URL=postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/ai_reader
+      - READER_REDIS_URL=redis://redis:6379/0
+      - READER_AI_AGENT_URL=http://ai-reader-agent:8001
+      - READER_STORAGE_TYPE=local
+      - READER_STORAGE_LOCAL_PATH=/data/storage
+      - READER_SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+    volumes:
+      - app-storage:/data/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # AI Agent 服务（LangChain/LangGraph）
+  ai-reader-agent:
+    build:
+      context: ../backend/ai-agent
+      dockerfile: Dockerfile
+    container_name: ai-reader-agent
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env
+    environment:
+      - READER_AI_QDRANT_URL=http://qdrant:6333
+      - READER_AI_REDIS_URL=redis://redis:6379/1
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  # PostgreSQL 16 + pgvector 向量扩展
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: ai-reader-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=ai_reader
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Redis 7 — 缓存 + 消息代理
+  redis:
+    image: redis:7-alpine
+    container_name: ai-reader-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Qdrant 向量数据库 — 全书 RAG 索引
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: ai-reader-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:6333/readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  qdrant-data:
+  app-storage:
