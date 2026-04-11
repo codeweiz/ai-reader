@@ -8,7 +8,11 @@ from app.core.config import get_settings
 from app.core.exceptions import AppError
 from app.health import router as health_router
 from app.modules.book.routes import router as book_router
+from app.modules.conversation.routes import router as conversation_router
+from app.modules.creation.routes import router as creation_router
+from app.modules.knowledge.routes import router as knowledge_router
 from app.modules.note.routes import router as note_router
+from app.modules.plugin.routes import router as plugin_router
 from app.modules.reading.routes import router as reading_router
 from app.modules.sync.routes import router as sync_router
 from app.modules.user.routes import router as user_router
@@ -18,7 +22,7 @@ def create_app() -> FastAPI:
     """创建并配置 FastAPI 应用实例。"""
     settings = get_settings()
 
-    app = FastAPI(
+    application = FastAPI(
         title="AI-Reader API",
         description="AI-Reader 后端服务 — AI 能力与云端数据同步",
         version="0.1.0",
@@ -26,26 +30,30 @@ def create_app() -> FastAPI:
     )
 
     # 注册异常处理器
-    _register_exception_handlers(app)
+    _register_exception_handlers(application)
 
     # 注册中间件
-    _register_middlewares(app)
+    _register_middlewares(application)
 
     # 挂载路由
-    app.include_router(health_router)
-    app.include_router(book_router)
-    app.include_router(note_router)
-    app.include_router(reading_router)
-    app.include_router(sync_router)
-    app.include_router(user_router)
+    application.include_router(health_router)
+    application.include_router(book_router)
+    application.include_router(conversation_router)
+    application.include_router(creation_router)
+    application.include_router(knowledge_router)
+    application.include_router(note_router)
+    application.include_router(plugin_router)
+    application.include_router(reading_router)
+    application.include_router(sync_router)
+    application.include_router(user_router)
 
-    return app
+    return application
 
 
-def _register_exception_handlers(app: FastAPI) -> None:
+def _register_exception_handlers(application: FastAPI) -> None:
     """注册全局异常处理器。"""
 
-    @app.exception_handler(AppError)
+    @application.exception_handler(AppError)
     async def app_error_handler(_request, exc: AppError) -> JSONResponse:
         """将 AppError 转换为标准 JSON 响应。"""
         return JSONResponse(
@@ -57,9 +65,9 @@ def _register_exception_handlers(app: FastAPI) -> None:
         )
 
 
-def _register_middlewares(app: FastAPI) -> None:
+def _register_middlewares(application: FastAPI) -> None:
     """注册全局中间件。"""
-    app.add_middleware(
+    application.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],  # 生产环境应限制具体域名
         allow_credentials=True,
