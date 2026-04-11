@@ -76,6 +76,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   /// Drawer 的 GlobalKey
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  /// 当前章节是否有书签
+  bool _isCurrentChapterBookmarked = false;
+
   @override
   void initState() {
     super.initState();
@@ -160,12 +163,54 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     });
   }
 
+  /// 切换当前章节的书签
+  Future<void> _toggleBookmark() async {
+    final dao = ref.read(bookmarkDaoProvider);
+    final existing = await dao.getBookmarksByBookId(widget.bookId);
+    final current = existing
+        .where((b) => b.chapterIndex == _currentChapter)
+        .toList();
+
+    if (current.isNotEmpty) {
+      await dao.hardDeleteById(current.first.id);
+    } else {
+      final now = DateTime.now();
+      await dao.upsert(
+        BookmarksCompanion.insert(
+          id: const Uuid().v4(),
+          bookId: widget.bookId,
+          chapterIndex: Value(_currentChapter),
+          position: 0.0,
+          title: Value(_chapters?[_currentChapter].title),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+    await _checkBookmarkStatus();
+  }
+
+  /// 检查当前章节是否有书签
+  Future<void> _checkBookmarkStatus() async {
+    final dao = ref.read(bookmarkDaoProvider);
+    final bookmarks = await dao.getBookmarksByBookId(widget.bookId);
+    final isBookmarked = bookmarks.any(
+      (b) => b.chapterIndex == _currentChapter,
+    );
+    if (mounted) {
+      setState(() {
+        _isCurrentChapterBookmarked = isBookmarked;
+      });
+    }
+  }
+
   /// 章节翻页回调
   void _onPageChanged(int index) {
     setState(() {
       _currentChapter = index;
     });
     _scheduleProgressSave();
+    _checkBookmarkStatus();
   }
 
   /// 跳转到指定章节
@@ -392,6 +437,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             title: bookTitle,
             visible: _barsVisible,
             onBack: () => Navigator.of(context).pop(),
+            isBookmarked: _isCurrentChapterBookmarked,
+            onToggleBookmark: _toggleBookmark,
           ),
         ),
         // 底栏

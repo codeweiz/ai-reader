@@ -12,6 +12,7 @@ import 'package:ai_reader/services/book_service.dart';
 import 'package:ai_reader/services/note_service.dart';
 import 'package:ai_reader/services/reading_service.dart';
 import 'package:ai_reader/services/vocabulary_service.dart';
+import 'package:ai_reader/services/voice_preference_service.dart';
 
 void main() {
   late AppDatabase db;
@@ -46,6 +47,13 @@ void main() {
       expect(
         container.read(vocabularyServiceProvider),
         isA<VocabularyService>(),
+      );
+    });
+
+    test('voicePreferenceServiceProvider 应返回 VoicePreferenceService 实例', () {
+      expect(
+        container.read(voicePreferenceServiceProvider),
+        isA<VoicePreferenceService>(),
       );
     });
   });
