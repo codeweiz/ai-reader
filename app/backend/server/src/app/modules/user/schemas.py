@@ -39,3 +39,36 @@ class TokenResponse(BaseModel):
 
     access_token: str
     token_type: str = "bearer"
+
+
+class UserUpdateRequest(BaseModel):
+    """用户信息更新请求。"""
+
+    nickname: str | None = None
+    avatar_url: str | None = None
+
+
+class UserProfileResponse(BaseModel):
+    """用户画像响应。"""
+
+    id: uuid.UUID
+    user_id: uuid.UUID
+    reading_preference: str | None
+    cognitive_level: str | None
+    english_level: str | None
+    interests: str | None
+    personality_traits: str | None
+    ai_summary: str | None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class UserProfileUpdateRequest(BaseModel):
+    """用户画像更新请求。"""
+
+    reading_preference: str | None = None
+    cognitive_level: str | None = None
+    english_level: str | None = None
+    interests: str | None = None
