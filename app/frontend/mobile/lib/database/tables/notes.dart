@@ -17,8 +17,10 @@ import 'package:drift/drift.dart';
 /// - positionStart: 起始位置（可选）
 /// - positionEnd: 结束位置（可选）
 /// - noteType: 类型 — highlight / note / bookmark
+/// - color: 标注颜色（可选）
 /// - createdAt: 创建时间
 /// - updatedAt: 更新时间
+/// - deletedAt: 软删除时间（null 表示未删除）
 /// - needsSync: 是否需要同步
 @DataClassName('NoteEntry')
 class Notes extends Table {
@@ -46,11 +48,17 @@ class Notes extends Table {
   /// 笔记类型：highlight / note / bookmark
   TextColumn get noteType => text()();
 
+  /// 标注颜色
+  TextColumn get color => text().nullable()();
+
   /// 创建时间
   DateTimeColumn get createdAt => dateTime()();
 
   /// 更新时间
   DateTimeColumn get updatedAt => dateTime()();
+
+  /// 软删除时间（null 表示未删除）
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   /// 是否需要同步
   BoolColumn get needsSync => boolean().withDefault(const Constant(true))();

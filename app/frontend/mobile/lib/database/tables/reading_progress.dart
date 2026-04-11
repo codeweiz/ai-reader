@@ -17,6 +17,7 @@ import 'package:drift/drift.dart';
 /// - lastReadAt: 最后阅读时间
 /// - createdAt: 创建时间
 /// - updatedAt: 更新时间
+/// - deletedAt: 软删除时间（null 表示未删除）
 /// - needsSync: 是否需要同步
 @DataClassName('ReadingProgressEntry')
 class ReadingProgressEntries extends Table {
@@ -44,6 +45,9 @@ class ReadingProgressEntries extends Table {
 
   /// 更新时间
   DateTimeColumn get updatedAt => dateTime()();
+
+  /// 软删除时间（null 表示未删除）
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   /// 是否需要同步
   BoolColumn get needsSync => boolean().withDefault(const Constant(true))();

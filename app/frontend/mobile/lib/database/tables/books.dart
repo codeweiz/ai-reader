@@ -19,9 +19,14 @@ import 'package:drift/drift.dart';
 /// - totalChapters: 总章节数
 /// - filePath: 本地文件路径
 /// - fileSize: 文件大小（字节）
+/// - description: 书籍简介（可选）
+/// - publisher: 出版社（可选）
+/// - isbn: ISBN（可选）
+/// - publishedDate: 出版日期（可选）
 /// - aiIndexStatus: AI 向量化索引状态
 /// - createdAt: 导入时间
 /// - updatedAt: 最后更新时间
+/// - deletedAt: 软删除时间（null 表示未删除）
 /// - needsSync: 是否需要同步到云端
 @DataClassName('BookEntry')
 class Books extends Table {
@@ -55,6 +60,18 @@ class Books extends Table {
   /// 文件大小（字节）
   IntColumn get fileSize => integer().withDefault(const Constant(0))();
 
+  /// 书籍简介
+  TextColumn get description => text().nullable()();
+
+  /// 出版社
+  TextColumn get publisher => text().nullable()();
+
+  /// ISBN
+  TextColumn get isbn => text().nullable()();
+
+  /// 出版日期
+  TextColumn get publishedDate => text().nullable()();
+
   /// AI 向量化索引状态：pending / indexing / ready / failed
   TextColumn get aiIndexStatus =>
       text().withDefault(const Constant('pending'))();
@@ -64,6 +81,9 @@ class Books extends Table {
 
   /// 最后更新时间
   DateTimeColumn get updatedAt => dateTime()();
+
+  /// 软删除时间（null 表示未删除）
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 
   /// 是否需要同步到云端
   BoolColumn get needsSync => boolean().withDefault(const Constant(true))();
