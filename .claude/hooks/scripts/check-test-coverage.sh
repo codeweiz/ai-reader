@@ -37,6 +37,10 @@ while IFS= read -r file; do
 
     # Python 代码文件 → 检查对应测试
     if [[ "$file" == *.py ]]; then
+        # 跳过 __init__.py（模块标记文件，无需测试）
+        if [[ "$(basename "$file")" == "__init__.py" ]]; then
+            continue
+        fi
         # 提取模块路径（如 app/backend/server/src/app/modules/book/service.py → modules/book）
         if [[ "$file" == app/backend/server/src/app/modules/* ]]; then
             MODULE_PATH=$(echo "$file" | sed 's|app/backend/server/src/app/||' | sed 's|/[^/]*$||')
@@ -62,10 +66,18 @@ while IFS= read -r file; do
         DIR_PATH=$(dirname "$RELATIVE")
         TEST_FILE="app/frontend/mobile/test/${DIR_PATH}/${BASE_NAME}_test.dart"
         if [ ! -f "$PROJECT_DIR/$TEST_FILE" ]; then
-            # 跳过纯 UI 文件（widgets/ 下的测试是建议而非强制）
+            # 跳过无需独立测试的文件
             case "$RELATIVE" in
-                widgets/*|router/*|core/theme*) continue ;;
+                widgets/*|router/*|core/theme*|core/constants*) continue ;;  # UI 基础设施
+                main.dart) continue ;;  # 应用入口
+                database/tables/*) continue ;;  # Drift 表定义（通过 DAO 测试覆盖）
+                database/database.dart) continue ;;  # Drift 数据库类（通过 DAO 测试覆盖）
+                features/*/screens/*) continue ;;  # 页面组件（Widget 测试为建议而非强制）
             esac
+            # 跳过 Drift/Riverpod 生成文件
+            if [[ "$BASE_NAME" == *".g" ]]; then
+                continue
+            fi
             MISSING_TESTS="$MISSING_TESTS\n  - $file → 缺少 $TEST_FILE"
         fi
     fi
