@@ -14,10 +14,12 @@ import '../../../providers/book_provider.dart';
 import '../../../providers/reading_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/note_provider.dart';
+import '../../../providers/service_provider.dart';
 import '../widgets/book_info_section.dart';
 import '../widgets/book_action_buttons.dart';
 import '../widgets/book_cover_hero.dart';
 import '../widgets/chapter_list_section.dart';
+import '../widgets/pdf_convert_dialog.dart';
 import '../widgets/reading_stats_section.dart';
 
 /// 书籍详情 — 深入了解一本书
@@ -126,6 +128,9 @@ class _BookDetailBody extends ConsumerWidget {
                   bookmarkCount: bookmarksAsync.valueOrNull?.length ?? 0,
                   noteCount: notesAsync.valueOrNull?.length ?? 0,
                 ),
+                // PDF 转 EPUB 按钮（仅 PDF 格式显示）
+                if (book.format.toLowerCase() == 'pdf')
+                  _PdfConvertButton(bookId: bookId, book: book),
                 const Divider(indent: 16, endIndent: 16),
                 // 阅读统计区
                 ReadingStatsSection(progress: progressAsync.valueOrNull),
@@ -235,6 +240,74 @@ class _BookDetailBody extends ConsumerWidget {
       if (confirmed == true && context.mounted) {
         ref.read(bookDaoProvider).softDelete(bookId);
         context.pop();
+      }
+    });
+  }
+}
+
+/// PDF 转 EPUB 操作按钮
+///
+/// 仅在书籍格式为 PDF 时显示。
+/// 点击后弹出转换进度对话框。
+class _PdfConvertButton extends ConsumerWidget {
+  const _PdfConvertButton({required this.bookId, required this.book});
+
+  final String bookId;
+  final BookEntry book;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: SizedBox(
+        width: double.infinity,
+        child: FilledButton.tonal(
+          onPressed: () => _startPdfConversion(context, ref),
+          style: FilledButton.styleFrom(
+            backgroundColor: colorScheme.tertiaryContainer,
+            foregroundColor: colorScheme.onTertiaryContainer,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.auto_awesome,
+                size: 18,
+                color: colorScheme.onTertiaryContainer,
+              ),
+              const SizedBox(width: 8),
+              const Text('AI 转换为 EPUB'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 启动 PDF 转 EPUB 对话框
+  void _startPdfConversion(BuildContext context, WidgetRef ref) {
+    final aiService = ref.read(aiServiceProvider);
+
+    showDialog<List<dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => PdfConvertDialog(
+        bookId: bookId,
+        pdfPath: book.filePath,
+        totalPages: book.totalChapters > 0 ? book.totalChapters : 10,
+        aiService: aiService,
+      ),
+    ).then((result) {
+      if (result != null && result.isNotEmpty && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('转换完成，共解析 ${result.length} 页'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
     });
   }

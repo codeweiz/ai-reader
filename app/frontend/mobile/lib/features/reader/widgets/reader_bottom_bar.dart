@@ -23,6 +23,8 @@ class ReaderBottomBar extends StatelessWidget {
     required this.onOpenChapterDrawer,
     required this.onOpenSettings,
     this.onChapterChanged,
+    this.onSummarize,
+    this.onReadAloud,
   });
 
   final int currentChapter;
@@ -31,6 +33,12 @@ class ReaderBottomBar extends StatelessWidget {
   final VoidCallback onOpenChapterDrawer;
   final VoidCallback onOpenSettings;
   final ValueChanged<int>? onChapterChanged;
+
+  /// AI 总结当前章节回调
+  final VoidCallback? onSummarize;
+
+  /// 朗读当前章节回调
+  final VoidCallback? onReadAloud;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +107,16 @@ class ReaderBottomBar extends StatelessWidget {
                         icon: Icons.list_rounded,
                         label: '目录',
                         onTap: onOpenChapterDrawer,
+                      ),
+                      _BottomAction(
+                        icon: Icons.auto_awesome,
+                        label: '总结',
+                        onTap: onSummarize ?? () {},
+                      ),
+                      _BottomAction(
+                        icon: Icons.headphones_rounded,
+                        label: '朗读',
+                        onTap: onReadAloud ?? () {},
                       ),
                       _BottomAction(
                         icon: Icons.text_fields_rounded,
