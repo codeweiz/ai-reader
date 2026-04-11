@@ -6,6 +6,8 @@ library;
 
 import 'package:drift/drift.dart';
 
+import '../engine/table_interfaces.dart';
+
 /// 书签表 — 存储阅读书签
 ///
 /// 字段说明：
@@ -20,7 +22,8 @@ import 'package:drift/drift.dart';
 /// - deletedAt: 软删除时间（null 表示未删除）
 /// - needsSync: 是否需要同步到云端
 @DataClassName('BookmarkEntry')
-class Bookmarks extends Table {
+class Bookmarks extends Table
+    implements HasId, HasTimestamps, SoftDeletable, Syncable {
   /// UUID 字符串主键
   TextColumn get id => text()();
 

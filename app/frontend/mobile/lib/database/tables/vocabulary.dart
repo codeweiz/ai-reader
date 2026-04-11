@@ -6,6 +6,8 @@ library;
 
 import 'package:drift/drift.dart';
 
+import '../engine/table_interfaces.dart';
+
 /// 生词本表 — 存储用户收藏的生词
 ///
 /// 字段说明：
@@ -26,7 +28,8 @@ import 'package:drift/drift.dart';
 /// - deletedAt: 软删除时间（null 表示未删除）
 /// - needsSync: 是否需要同步到云端
 @DataClassName('VocabularyEntry')
-class VocabularyEntries extends Table {
+class VocabularyEntries extends Table
+    implements HasId, HasTimestamps, SoftDeletable, Syncable {
   /// UUID 字符串主键
   TextColumn get id => text()();
 

@@ -6,6 +6,8 @@ library;
 
 import 'package:drift/drift.dart';
 
+import '../engine/table_interfaces.dart';
+
 /// 书籍表 — 存储书籍元数据
 ///
 /// 字段说明：
@@ -29,7 +31,8 @@ import 'package:drift/drift.dart';
 /// - deletedAt: 软删除时间（null 表示未删除）
 /// - needsSync: 是否需要同步到云端
 @DataClassName('BookEntry')
-class Books extends Table {
+class Books extends Table
+    implements HasId, HasTimestamps, SoftDeletable, Syncable {
   /// UUID 字符串主键
   TextColumn get id => text()();
 

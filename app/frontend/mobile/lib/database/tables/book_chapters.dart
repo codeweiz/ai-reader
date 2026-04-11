@@ -6,6 +6,8 @@ library;
 
 import 'package:drift/drift.dart';
 
+import '../engine/table_interfaces.dart';
+
 /// 章节表 — 存储书籍章节目录
 ///
 /// 字段说明：
@@ -21,7 +23,7 @@ import 'package:drift/drift.dart';
 /// - updatedAt: 更新时间
 /// - needsSync: 是否需要同步到云端
 @DataClassName('BookChapterEntry')
-class BookChapters extends Table {
+class BookChapters extends Table implements HasId, HasTimestamps, Syncable {
   /// UUID 字符串主键
   TextColumn get id => text()();
 
