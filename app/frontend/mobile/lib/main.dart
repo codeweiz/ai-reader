@@ -4,15 +4,38 @@
 /// 核心理念：不只解决"怎么读"，更解决"读完之后做什么"。
 library;
 
+import 'dart:io';
+
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
+import 'core/constants.dart';
 import 'core/theme/app_theme.dart';
+import 'database/database.dart';
+import 'providers/database_provider.dart';
+import 'providers/service_provider.dart';
 import 'router/app_router.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: AIReaderApp()));
+
+  // 初始化 Hive KV 存储（音色偏好、配置缓存等）
+  await Hive.initFlutter();
+
+  final appDir = await getApplicationDocumentsDirectory();
+  final dbFile = File(p.join(appDir.path, kDatabaseFileName));
+  final database = AppDatabase(NativeDatabase(dbFile));
+
+  runApp(
+    ProviderScope(
+      overrides: [databaseProvider.overrideWithValue(database)],
+      child: const AIReaderApp(),
+    ),
+  );
 }
 
 /// AI-Reader 根 Widget
