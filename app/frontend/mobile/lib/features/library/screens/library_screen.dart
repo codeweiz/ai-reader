@@ -15,7 +15,9 @@ import '../../../database/database.dart';
 import '../../../providers/book_provider.dart';
 import '../../../providers/database_provider.dart';
 import '../../../providers/reading_provider.dart';
+import '../../../providers/service_provider.dart';
 import '../../../router/app_router.dart';
+import '../../../services/import_service.dart';
 import '../../../widgets/empty_state.dart';
 import '../widgets/book_grid_card.dart';
 import '../widgets/book_list_tile.dart';
@@ -71,6 +73,66 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     await ref.read(bookDaoProvider).softDelete(bookId);
   }
 
+  /// 导入 EPUB 书籍
+  Future<void> _importBook() async {
+    final importService = ref.read(importServiceProvider);
+
+    // 提示开始导入
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('正在认真整理你的新书'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+
+    try {
+      final result = await importService.pickAndImport();
+
+      if (result == null) {
+        // 用户取消了文件选择
+        if (mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        }
+        return;
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('新书已到书架: ${result.title}'),
+            action: SnackBarAction(
+              label: '查看',
+              onPressed: () => context.push('/books/${result.bookId}'),
+            ),
+          ),
+        );
+      }
+    } on ImportException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('这本书暂时打不开，换一本试试？\n${e.message}'),
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('这本书暂时打不开，换一本试试？'),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final searchQuery = ref.watch(librarySearchQueryProvider);
@@ -118,6 +180,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return AppBar(
       title: const Text('书库'),
       actions: [
+        IconButton(
+          onPressed: _importBook,
+          icon: const Icon(Icons.add_rounded),
+          tooltip: '导入书籍',
+        ),
         IconButton(
           onPressed: _toggleSearch,
           icon: const Icon(Icons.search),
