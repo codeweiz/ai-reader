@@ -1,6 +1,7 @@
 /// API 客户端测试
 ///
 /// 验证 Dio 实例配置（baseUrl、超时、拦截器）。
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ai_reader/core/constants.dart';
@@ -39,10 +40,12 @@ void main() {
       expect(client.interceptors.length, greaterThanOrEqualTo(2));
     });
 
-    test('不提供 authToken 时只有日志拦截器', () {
+    test('不提供 authToken 时应包含日志拦截器且无认证拦截器', () {
       final client = createApiClient();
-      // 只有日志拦截器
-      expect(client.interceptors.length, 1);
+      // 应包含日志拦截器
+      expect(client.interceptors.whereType<LogInterceptor>().length, 1);
+      // 不应包含认证拦截器（InterceptorsWrapper）
+      expect(client.interceptors.whereType<InterceptorsWrapper>().length, 0);
     });
   });
 
