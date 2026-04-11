@@ -17,6 +17,54 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookEntry> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
+    'needsSync',
+  );
+  @override
+  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
+    'needs_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
@@ -166,57 +214,13 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookEntry> {
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
-    'needsSync',
-  );
-  @override
-  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
-    'needs_sync',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_sync" IN (0, 1))',
-    ),
-    defaultValue: const Constant(true),
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     title,
     author,
     coverUrl,
@@ -231,10 +235,6 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookEntry> {
     isbn,
     publishedDate,
     aiIndexStatus,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    needsSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -252,6 +252,34 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookEntry> {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('needs_sync')) {
+      context.handle(
+        _needsSyncMeta,
+        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
+      );
     }
     if (data.containsKey('title')) {
       context.handle(
@@ -355,34 +383,6 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookEntry> {
         ),
       );
     }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('needs_sync')) {
-      context.handle(
-        _needsSyncMeta,
-        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
-      );
-    }
     return context;
   }
 
@@ -395,6 +395,22 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookEntry> {
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      needsSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_sync'],
       )!,
       title: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -452,22 +468,6 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookEntry> {
         DriftSqlType.string,
         data['${effectivePrefix}ai_index_status'],
       )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      needsSync: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_sync'],
-      )!,
     );
   }
 
@@ -480,6 +480,18 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookEntry> {
 class BookEntry extends DataClass implements Insertable<BookEntry> {
   /// UUID 字符串主键
   final String id;
+
+  /// 导入时间
+  final DateTime createdAt;
+
+  /// 最后更新时间
+  final DateTime updatedAt;
+
+  /// 软删除时间（null 表示未删除）
+  final DateTime? deletedAt;
+
+  /// 是否需要同步到云端
+  final bool needsSync;
 
   /// 书名
   final String title;
@@ -522,20 +534,12 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
 
   /// AI 向量化索引状态：pending / indexing / ready / failed
   final String aiIndexStatus;
-
-  /// 导入时间
-  final DateTime createdAt;
-
-  /// 最后更新时间
-  final DateTime updatedAt;
-
-  /// 软删除时间（null 表示未删除）
-  final DateTime? deletedAt;
-
-  /// 是否需要同步到云端
-  final bool needsSync;
   const BookEntry({
     required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.needsSync,
     required this.title,
     this.author,
     this.coverUrl,
@@ -550,15 +554,17 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
     this.isbn,
     this.publishedDate,
     required this.aiIndexStatus,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    required this.needsSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['needs_sync'] = Variable<bool>(needsSync);
     map['title'] = Variable<String>(title);
     if (!nullToAbsent || author != null) {
       map['author'] = Variable<String>(author);
@@ -589,18 +595,18 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
       map['published_date'] = Variable<String>(publishedDate);
     }
     map['ai_index_status'] = Variable<String>(aiIndexStatus);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    map['needs_sync'] = Variable<bool>(needsSync);
     return map;
   }
 
   BooksCompanion toCompanion(bool nullToAbsent) {
     return BooksCompanion(
       id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      needsSync: Value(needsSync),
       title: Value(title),
       author: author == null && nullToAbsent
           ? const Value.absent()
@@ -629,12 +635,6 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
           ? const Value.absent()
           : Value(publishedDate),
       aiIndexStatus: Value(aiIndexStatus),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      needsSync: Value(needsSync),
     );
   }
 
@@ -645,6 +645,10 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return BookEntry(
       id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      needsSync: serializer.fromJson<bool>(json['needsSync']),
       title: serializer.fromJson<String>(json['title']),
       author: serializer.fromJson<String?>(json['author']),
       coverUrl: serializer.fromJson<String?>(json['coverUrl']),
@@ -659,10 +663,6 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
       isbn: serializer.fromJson<String?>(json['isbn']),
       publishedDate: serializer.fromJson<String?>(json['publishedDate']),
       aiIndexStatus: serializer.fromJson<String>(json['aiIndexStatus']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      needsSync: serializer.fromJson<bool>(json['needsSync']),
     );
   }
   @override
@@ -670,6 +670,10 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'needsSync': serializer.toJson<bool>(needsSync),
       'title': serializer.toJson<String>(title),
       'author': serializer.toJson<String?>(author),
       'coverUrl': serializer.toJson<String?>(coverUrl),
@@ -684,15 +688,15 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
       'isbn': serializer.toJson<String?>(isbn),
       'publishedDate': serializer.toJson<String?>(publishedDate),
       'aiIndexStatus': serializer.toJson<String>(aiIndexStatus),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'needsSync': serializer.toJson<bool>(needsSync),
     };
   }
 
   BookEntry copyWith({
     String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? needsSync,
     String? title,
     Value<String?> author = const Value.absent(),
     Value<String?> coverUrl = const Value.absent(),
@@ -707,12 +711,12 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
     Value<String?> isbn = const Value.absent(),
     Value<String?> publishedDate = const Value.absent(),
     String? aiIndexStatus,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    bool? needsSync,
   }) => BookEntry(
     id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    needsSync: needsSync ?? this.needsSync,
     title: title ?? this.title,
     author: author.present ? author.value : this.author,
     coverUrl: coverUrl.present ? coverUrl.value : this.coverUrl,
@@ -729,14 +733,14 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
         ? publishedDate.value
         : this.publishedDate,
     aiIndexStatus: aiIndexStatus ?? this.aiIndexStatus,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    needsSync: needsSync ?? this.needsSync,
   );
   BookEntry copyWithCompanion(BooksCompanion data) {
     return BookEntry(
       id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
       title: data.title.present ? data.title.value : this.title,
       author: data.author.present ? data.author.value : this.author,
       coverUrl: data.coverUrl.present ? data.coverUrl.value : this.coverUrl,
@@ -759,10 +763,6 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
       aiIndexStatus: data.aiIndexStatus.present
           ? data.aiIndexStatus.value
           : this.aiIndexStatus,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
     );
   }
 
@@ -770,6 +770,10 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
   String toString() {
     return (StringBuffer('BookEntry(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('title: $title, ')
           ..write('author: $author, ')
           ..write('coverUrl: $coverUrl, ')
@@ -783,11 +787,7 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
           ..write('publisher: $publisher, ')
           ..write('isbn: $isbn, ')
           ..write('publishedDate: $publishedDate, ')
-          ..write('aiIndexStatus: $aiIndexStatus, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('needsSync: $needsSync')
+          ..write('aiIndexStatus: $aiIndexStatus')
           ..write(')'))
         .toString();
   }
@@ -795,6 +795,10 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
   @override
   int get hashCode => Object.hash(
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     title,
     author,
     coverUrl,
@@ -809,16 +813,16 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
     isbn,
     publishedDate,
     aiIndexStatus,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    needsSync,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is BookEntry &&
           other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.needsSync == this.needsSync &&
           other.title == this.title &&
           other.author == this.author &&
           other.coverUrl == this.coverUrl &&
@@ -832,15 +836,15 @@ class BookEntry extends DataClass implements Insertable<BookEntry> {
           other.publisher == this.publisher &&
           other.isbn == this.isbn &&
           other.publishedDate == this.publishedDate &&
-          other.aiIndexStatus == this.aiIndexStatus &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.needsSync == this.needsSync);
+          other.aiIndexStatus == this.aiIndexStatus);
 }
 
 class BooksCompanion extends UpdateCompanion<BookEntry> {
   final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> needsSync;
   final Value<String> title;
   final Value<String?> author;
   final Value<String?> coverUrl;
@@ -855,13 +859,13 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
   final Value<String?> isbn;
   final Value<String?> publishedDate;
   final Value<String> aiIndexStatus;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<bool> needsSync;
   final Value<int> rowid;
   const BooksCompanion({
     this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     this.title = const Value.absent(),
     this.author = const Value.absent(),
     this.coverUrl = const Value.absent(),
@@ -876,14 +880,14 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
     this.isbn = const Value.absent(),
     this.publishedDate = const Value.absent(),
     this.aiIndexStatus = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BooksCompanion.insert({
     required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     required String title,
     this.author = const Value.absent(),
     this.coverUrl = const Value.absent(),
@@ -898,19 +902,19 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
     this.isbn = const Value.absent(),
     this.publishedDate = const Value.absent(),
     this.aiIndexStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
-    this.deletedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
        title = Value(title),
        format = Value(format),
-       filePath = Value(filePath),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       filePath = Value(filePath);
   static Insertable<BookEntry> custom({
     Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? needsSync,
     Expression<String>? title,
     Expression<String>? author,
     Expression<String>? coverUrl,
@@ -925,14 +929,14 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
     Expression<String>? isbn,
     Expression<String>? publishedDate,
     Expression<String>? aiIndexStatus,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<bool>? needsSync,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (needsSync != null) 'needs_sync': needsSync,
       if (title != null) 'title': title,
       if (author != null) 'author': author,
       if (coverUrl != null) 'cover_url': coverUrl,
@@ -947,16 +951,16 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
       if (isbn != null) 'isbn': isbn,
       if (publishedDate != null) 'published_date': publishedDate,
       if (aiIndexStatus != null) 'ai_index_status': aiIndexStatus,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (needsSync != null) 'needs_sync': needsSync,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   BooksCompanion copyWith({
     Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? needsSync,
     Value<String>? title,
     Value<String?>? author,
     Value<String?>? coverUrl,
@@ -971,14 +975,14 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
     Value<String?>? isbn,
     Value<String?>? publishedDate,
     Value<String>? aiIndexStatus,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<bool>? needsSync,
     Value<int>? rowid,
   }) {
     return BooksCompanion(
       id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      needsSync: needsSync ?? this.needsSync,
       title: title ?? this.title,
       author: author ?? this.author,
       coverUrl: coverUrl ?? this.coverUrl,
@@ -993,10 +997,6 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
       isbn: isbn ?? this.isbn,
       publishedDate: publishedDate ?? this.publishedDate,
       aiIndexStatus: aiIndexStatus ?? this.aiIndexStatus,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      needsSync: needsSync ?? this.needsSync,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1006,6 +1006,18 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (needsSync.present) {
+      map['needs_sync'] = Variable<bool>(needsSync.value);
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
@@ -1049,18 +1061,6 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
     if (aiIndexStatus.present) {
       map['ai_index_status'] = Variable<String>(aiIndexStatus.value);
     }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (needsSync.present) {
-      map['needs_sync'] = Variable<bool>(needsSync.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1071,6 +1071,10 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
   String toString() {
     return (StringBuffer('BooksCompanion(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('title: $title, ')
           ..write('author: $author, ')
           ..write('coverUrl: $coverUrl, ')
@@ -1085,10 +1089,6 @@ class BooksCompanion extends UpdateCompanion<BookEntry> {
           ..write('isbn: $isbn, ')
           ..write('publishedDate: $publishedDate, ')
           ..write('aiIndexStatus: $aiIndexStatus, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('needsSync: $needsSync, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1109,6 +1109,43 @@ class $BookChaptersTable extends BookChapters
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
+    'needsSync',
+  );
+  @override
+  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
+    'needs_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
   @override
@@ -1183,46 +1220,12 @@ class $BookChaptersTable extends BookChapters
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
-    'needsSync',
-  );
-  @override
-  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
-    'needs_sync',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_sync" IN (0, 1))',
-    ),
-    defaultValue: const Constant(true),
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    createdAt,
+    updatedAt,
+    needsSync,
     bookId,
     parentId,
     chapterIndex,
@@ -1230,9 +1233,6 @@ class $BookChaptersTable extends BookChapters
     title,
     wordCount,
     contentRef,
-    createdAt,
-    updatedAt,
-    needsSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1250,6 +1250,28 @@ class $BookChaptersTable extends BookChapters
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('needs_sync')) {
+      context.handle(
+        _needsSyncMeta,
+        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
+      );
     }
     if (data.containsKey('book_id')) {
       context.handle(
@@ -1302,28 +1324,6 @@ class $BookChaptersTable extends BookChapters
         contentRef.isAcceptableOrUnknown(data['content_ref']!, _contentRefMeta),
       );
     }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('needs_sync')) {
-      context.handle(
-        _needsSyncMeta,
-        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
-      );
-    }
     return context;
   }
 
@@ -1336,6 +1336,18 @@ class $BookChaptersTable extends BookChapters
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      needsSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_sync'],
       )!,
       bookId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1365,18 +1377,6 @@ class $BookChaptersTable extends BookChapters
         DriftSqlType.string,
         data['${effectivePrefix}content_ref'],
       ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      needsSync: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_sync'],
-      )!,
     );
   }
 
@@ -1390,6 +1390,15 @@ class BookChapterEntry extends DataClass
     implements Insertable<BookChapterEntry> {
   /// UUID 字符串主键
   final String id;
+
+  /// 创建时间
+  final DateTime createdAt;
+
+  /// 更新时间
+  final DateTime updatedAt;
+
+  /// 是否需要同步到云端
+  final bool needsSync;
 
   /// 关联书籍 ID
   final String bookId;
@@ -1411,17 +1420,11 @@ class BookChapterEntry extends DataClass
 
   /// EPUB 内容引用路径
   final String? contentRef;
-
-  /// 创建时间
-  final DateTime createdAt;
-
-  /// 更新时间
-  final DateTime updatedAt;
-
-  /// 是否需要同步到云端
-  final bool needsSync;
   const BookChapterEntry({
     required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.needsSync,
     required this.bookId,
     this.parentId,
     required this.chapterIndex,
@@ -1429,14 +1432,14 @@ class BookChapterEntry extends DataClass
     required this.title,
     required this.wordCount,
     this.contentRef,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.needsSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['needs_sync'] = Variable<bool>(needsSync);
     map['book_id'] = Variable<String>(bookId);
     if (!nullToAbsent || parentId != null) {
       map['parent_id'] = Variable<String>(parentId);
@@ -1448,15 +1451,15 @@ class BookChapterEntry extends DataClass
     if (!nullToAbsent || contentRef != null) {
       map['content_ref'] = Variable<String>(contentRef);
     }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    map['needs_sync'] = Variable<bool>(needsSync);
     return map;
   }
 
   BookChaptersCompanion toCompanion(bool nullToAbsent) {
     return BookChaptersCompanion(
       id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      needsSync: Value(needsSync),
       bookId: Value(bookId),
       parentId: parentId == null && nullToAbsent
           ? const Value.absent()
@@ -1468,9 +1471,6 @@ class BookChapterEntry extends DataClass
       contentRef: contentRef == null && nullToAbsent
           ? const Value.absent()
           : Value(contentRef),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      needsSync: Value(needsSync),
     );
   }
 
@@ -1481,6 +1481,9 @@ class BookChapterEntry extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return BookChapterEntry(
       id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      needsSync: serializer.fromJson<bool>(json['needsSync']),
       bookId: serializer.fromJson<String>(json['bookId']),
       parentId: serializer.fromJson<String?>(json['parentId']),
       chapterIndex: serializer.fromJson<int>(json['chapterIndex']),
@@ -1488,9 +1491,6 @@ class BookChapterEntry extends DataClass
       title: serializer.fromJson<String>(json['title']),
       wordCount: serializer.fromJson<int>(json['wordCount']),
       contentRef: serializer.fromJson<String?>(json['contentRef']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      needsSync: serializer.fromJson<bool>(json['needsSync']),
     );
   }
   @override
@@ -1498,6 +1498,9 @@ class BookChapterEntry extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'needsSync': serializer.toJson<bool>(needsSync),
       'bookId': serializer.toJson<String>(bookId),
       'parentId': serializer.toJson<String?>(parentId),
       'chapterIndex': serializer.toJson<int>(chapterIndex),
@@ -1505,14 +1508,14 @@ class BookChapterEntry extends DataClass
       'title': serializer.toJson<String>(title),
       'wordCount': serializer.toJson<int>(wordCount),
       'contentRef': serializer.toJson<String?>(contentRef),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'needsSync': serializer.toJson<bool>(needsSync),
     };
   }
 
   BookChapterEntry copyWith({
     String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    bool? needsSync,
     String? bookId,
     Value<String?> parentId = const Value.absent(),
     int? chapterIndex,
@@ -1520,11 +1523,11 @@ class BookChapterEntry extends DataClass
     String? title,
     int? wordCount,
     Value<String?> contentRef = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    bool? needsSync,
   }) => BookChapterEntry(
     id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    needsSync: needsSync ?? this.needsSync,
     bookId: bookId ?? this.bookId,
     parentId: parentId.present ? parentId.value : this.parentId,
     chapterIndex: chapterIndex ?? this.chapterIndex,
@@ -1532,13 +1535,13 @@ class BookChapterEntry extends DataClass
     title: title ?? this.title,
     wordCount: wordCount ?? this.wordCount,
     contentRef: contentRef.present ? contentRef.value : this.contentRef,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    needsSync: needsSync ?? this.needsSync,
   );
   BookChapterEntry copyWithCompanion(BookChaptersCompanion data) {
     return BookChapterEntry(
       id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
       bookId: data.bookId.present ? data.bookId.value : this.bookId,
       parentId: data.parentId.present ? data.parentId.value : this.parentId,
       chapterIndex: data.chapterIndex.present
@@ -1550,9 +1553,6 @@ class BookChapterEntry extends DataClass
       contentRef: data.contentRef.present
           ? data.contentRef.value
           : this.contentRef,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
     );
   }
 
@@ -1560,16 +1560,16 @@ class BookChapterEntry extends DataClass
   String toString() {
     return (StringBuffer('BookChapterEntry(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('parentId: $parentId, ')
           ..write('chapterIndex: $chapterIndex, ')
           ..write('depth: $depth, ')
           ..write('title: $title, ')
           ..write('wordCount: $wordCount, ')
-          ..write('contentRef: $contentRef, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync')
+          ..write('contentRef: $contentRef')
           ..write(')'))
         .toString();
   }
@@ -1577,6 +1577,9 @@ class BookChapterEntry extends DataClass
   @override
   int get hashCode => Object.hash(
     id,
+    createdAt,
+    updatedAt,
+    needsSync,
     bookId,
     parentId,
     chapterIndex,
@@ -1584,29 +1587,29 @@ class BookChapterEntry extends DataClass
     title,
     wordCount,
     contentRef,
-    createdAt,
-    updatedAt,
-    needsSync,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is BookChapterEntry &&
           other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.needsSync == this.needsSync &&
           other.bookId == this.bookId &&
           other.parentId == this.parentId &&
           other.chapterIndex == this.chapterIndex &&
           other.depth == this.depth &&
           other.title == this.title &&
           other.wordCount == this.wordCount &&
-          other.contentRef == this.contentRef &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.needsSync == this.needsSync);
+          other.contentRef == this.contentRef);
 }
 
 class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
   final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<bool> needsSync;
   final Value<String> bookId;
   final Value<String?> parentId;
   final Value<int> chapterIndex;
@@ -1614,12 +1617,12 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
   final Value<String> title;
   final Value<int> wordCount;
   final Value<String?> contentRef;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<bool> needsSync;
   final Value<int> rowid;
   const BookChaptersCompanion({
     this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     this.bookId = const Value.absent(),
     this.parentId = const Value.absent(),
     this.chapterIndex = const Value.absent(),
@@ -1627,13 +1630,13 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
     this.title = const Value.absent(),
     this.wordCount = const Value.absent(),
     this.contentRef = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BookChaptersCompanion.insert({
     required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.needsSync = const Value.absent(),
     required String bookId,
     this.parentId = const Value.absent(),
     required int chapterIndex,
@@ -1641,18 +1644,18 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
     required String title,
     this.wordCount = const Value.absent(),
     this.contentRef = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
        bookId = Value(bookId),
        chapterIndex = Value(chapterIndex),
-       title = Value(title),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       title = Value(title);
   static Insertable<BookChapterEntry> custom({
     Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? needsSync,
     Expression<String>? bookId,
     Expression<String>? parentId,
     Expression<int>? chapterIndex,
@@ -1660,13 +1663,13 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
     Expression<String>? title,
     Expression<int>? wordCount,
     Expression<String>? contentRef,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<bool>? needsSync,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (needsSync != null) 'needs_sync': needsSync,
       if (bookId != null) 'book_id': bookId,
       if (parentId != null) 'parent_id': parentId,
       if (chapterIndex != null) 'chapter_index': chapterIndex,
@@ -1674,15 +1677,15 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
       if (title != null) 'title': title,
       if (wordCount != null) 'word_count': wordCount,
       if (contentRef != null) 'content_ref': contentRef,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (needsSync != null) 'needs_sync': needsSync,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   BookChaptersCompanion copyWith({
     Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<bool>? needsSync,
     Value<String>? bookId,
     Value<String?>? parentId,
     Value<int>? chapterIndex,
@@ -1690,13 +1693,13 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
     Value<String>? title,
     Value<int>? wordCount,
     Value<String?>? contentRef,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<bool>? needsSync,
     Value<int>? rowid,
   }) {
     return BookChaptersCompanion(
       id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      needsSync: needsSync ?? this.needsSync,
       bookId: bookId ?? this.bookId,
       parentId: parentId ?? this.parentId,
       chapterIndex: chapterIndex ?? this.chapterIndex,
@@ -1704,9 +1707,6 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
       title: title ?? this.title,
       wordCount: wordCount ?? this.wordCount,
       contentRef: contentRef ?? this.contentRef,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      needsSync: needsSync ?? this.needsSync,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1716,6 +1716,15 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (needsSync.present) {
+      map['needs_sync'] = Variable<bool>(needsSync.value);
     }
     if (bookId.present) {
       map['book_id'] = Variable<String>(bookId.value);
@@ -1738,15 +1747,6 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
     if (contentRef.present) {
       map['content_ref'] = Variable<String>(contentRef.value);
     }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (needsSync.present) {
-      map['needs_sync'] = Variable<bool>(needsSync.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1757,6 +1757,9 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
   String toString() {
     return (StringBuffer('BookChaptersCompanion(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('parentId: $parentId, ')
           ..write('chapterIndex: $chapterIndex, ')
@@ -1764,9 +1767,6 @@ class BookChaptersCompanion extends UpdateCompanion<BookChapterEntry> {
           ..write('title: $title, ')
           ..write('wordCount: $wordCount, ')
           ..write('contentRef: $contentRef, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1787,6 +1787,54 @@ class $BookmarksTable extends Bookmarks
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
+    'needsSync',
+  );
+  @override
+  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
+    'needs_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
   @override
@@ -1837,66 +1885,18 @@ class $BookmarksTable extends Bookmarks
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
-    'needsSync',
-  );
-  @override
-  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
-    'needs_sync',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_sync" IN (0, 1))',
-    ),
-    defaultValue: const Constant(true),
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     bookId,
     chapterIndex,
     position,
     title,
     color,
-    deletedAt,
-    createdAt,
-    updatedAt,
-    needsSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1914,6 +1914,34 @@ class $BookmarksTable extends Bookmarks
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('needs_sync')) {
+      context.handle(
+        _needsSyncMeta,
+        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
+      );
     }
     if (data.containsKey('book_id')) {
       context.handle(
@@ -1952,34 +1980,6 @@ class $BookmarksTable extends Bookmarks
         color.isAcceptableOrUnknown(data['color']!, _colorMeta),
       );
     }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('needs_sync')) {
-      context.handle(
-        _needsSyncMeta,
-        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
-      );
-    }
     return context;
   }
 
@@ -1992,6 +1992,22 @@ class $BookmarksTable extends Bookmarks
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      needsSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_sync'],
       )!,
       bookId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -2013,22 +2029,6 @@ class $BookmarksTable extends Bookmarks
         DriftSqlType.string,
         data['${effectivePrefix}color'],
       ),
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      needsSync: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_sync'],
-      )!,
     );
   }
 
@@ -2041,6 +2041,18 @@ class $BookmarksTable extends Bookmarks
 class BookmarkEntry extends DataClass implements Insertable<BookmarkEntry> {
   /// UUID 字符串主键
   final String id;
+
+  /// 创建时间
+  final DateTime createdAt;
+
+  /// 更新时间
+  final DateTime updatedAt;
+
+  /// 软删除时间（null 表示未删除）
+  final DateTime? deletedAt;
+
+  /// 是否需要同步到云端
+  final bool needsSync;
 
   /// 关联书籍 ID
   final String bookId;
@@ -2056,34 +2068,28 @@ class BookmarkEntry extends DataClass implements Insertable<BookmarkEntry> {
 
   /// 书签颜色
   final String? color;
-
-  /// 软删除时间（null 表示未删除）
-  final DateTime? deletedAt;
-
-  /// 创建时间
-  final DateTime createdAt;
-
-  /// 更新时间
-  final DateTime updatedAt;
-
-  /// 是否需要同步到云端
-  final bool needsSync;
   const BookmarkEntry({
     required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.needsSync,
     required this.bookId,
     this.chapterIndex,
     required this.position,
     this.title,
     this.color,
-    this.deletedAt,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.needsSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['needs_sync'] = Variable<bool>(needsSync);
     map['book_id'] = Variable<String>(bookId);
     if (!nullToAbsent || chapterIndex != null) {
       map['chapter_index'] = Variable<int>(chapterIndex);
@@ -2095,18 +2101,18 @@ class BookmarkEntry extends DataClass implements Insertable<BookmarkEntry> {
     if (!nullToAbsent || color != null) {
       map['color'] = Variable<String>(color);
     }
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    map['needs_sync'] = Variable<bool>(needsSync);
     return map;
   }
 
   BookmarksCompanion toCompanion(bool nullToAbsent) {
     return BookmarksCompanion(
       id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      needsSync: Value(needsSync),
       bookId: Value(bookId),
       chapterIndex: chapterIndex == null && nullToAbsent
           ? const Value.absent()
@@ -2118,12 +2124,6 @@ class BookmarkEntry extends DataClass implements Insertable<BookmarkEntry> {
       color: color == null && nullToAbsent
           ? const Value.absent()
           : Value(color),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      needsSync: Value(needsSync),
     );
   }
 
@@ -2134,15 +2134,15 @@ class BookmarkEntry extends DataClass implements Insertable<BookmarkEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return BookmarkEntry(
       id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      needsSync: serializer.fromJson<bool>(json['needsSync']),
       bookId: serializer.fromJson<String>(json['bookId']),
       chapterIndex: serializer.fromJson<int?>(json['chapterIndex']),
       position: serializer.fromJson<double>(json['position']),
       title: serializer.fromJson<String?>(json['title']),
       color: serializer.fromJson<String?>(json['color']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      needsSync: serializer.fromJson<bool>(json['needsSync']),
     );
   }
   @override
@@ -2150,44 +2150,48 @@ class BookmarkEntry extends DataClass implements Insertable<BookmarkEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'needsSync': serializer.toJson<bool>(needsSync),
       'bookId': serializer.toJson<String>(bookId),
       'chapterIndex': serializer.toJson<int?>(chapterIndex),
       'position': serializer.toJson<double>(position),
       'title': serializer.toJson<String?>(title),
       'color': serializer.toJson<String?>(color),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'needsSync': serializer.toJson<bool>(needsSync),
     };
   }
 
   BookmarkEntry copyWith({
     String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? needsSync,
     String? bookId,
     Value<int?> chapterIndex = const Value.absent(),
     double? position,
     Value<String?> title = const Value.absent(),
     Value<String?> color = const Value.absent(),
-    Value<DateTime?> deletedAt = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    bool? needsSync,
   }) => BookmarkEntry(
     id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    needsSync: needsSync ?? this.needsSync,
     bookId: bookId ?? this.bookId,
     chapterIndex: chapterIndex.present ? chapterIndex.value : this.chapterIndex,
     position: position ?? this.position,
     title: title.present ? title.value : this.title,
     color: color.present ? color.value : this.color,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    needsSync: needsSync ?? this.needsSync,
   );
   BookmarkEntry copyWithCompanion(BookmarksCompanion data) {
     return BookmarkEntry(
       id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
       bookId: data.bookId.present ? data.bookId.value : this.bookId,
       chapterIndex: data.chapterIndex.present
           ? data.chapterIndex.value
@@ -2195,10 +2199,6 @@ class BookmarkEntry extends DataClass implements Insertable<BookmarkEntry> {
       position: data.position.present ? data.position.value : this.position,
       title: data.title.present ? data.title.value : this.title,
       color: data.color.present ? data.color.value : this.color,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
     );
   }
 
@@ -2206,15 +2206,15 @@ class BookmarkEntry extends DataClass implements Insertable<BookmarkEntry> {
   String toString() {
     return (StringBuffer('BookmarkEntry(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('chapterIndex: $chapterIndex, ')
           ..write('position: $position, ')
           ..write('title: $title, ')
-          ..write('color: $color, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync')
+          ..write('color: $color')
           ..write(')'))
         .toString();
   }
@@ -2222,126 +2222,126 @@ class BookmarkEntry extends DataClass implements Insertable<BookmarkEntry> {
   @override
   int get hashCode => Object.hash(
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     bookId,
     chapterIndex,
     position,
     title,
     color,
-    deletedAt,
-    createdAt,
-    updatedAt,
-    needsSync,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is BookmarkEntry &&
           other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.needsSync == this.needsSync &&
           other.bookId == this.bookId &&
           other.chapterIndex == this.chapterIndex &&
           other.position == this.position &&
           other.title == this.title &&
-          other.color == this.color &&
-          other.deletedAt == this.deletedAt &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.needsSync == this.needsSync);
+          other.color == this.color);
 }
 
 class BookmarksCompanion extends UpdateCompanion<BookmarkEntry> {
   final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> needsSync;
   final Value<String> bookId;
   final Value<int?> chapterIndex;
   final Value<double> position;
   final Value<String?> title;
   final Value<String?> color;
-  final Value<DateTime?> deletedAt;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<bool> needsSync;
   final Value<int> rowid;
   const BookmarksCompanion({
     this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     this.bookId = const Value.absent(),
     this.chapterIndex = const Value.absent(),
     this.position = const Value.absent(),
     this.title = const Value.absent(),
     this.color = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BookmarksCompanion.insert({
     required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     required String bookId,
     this.chapterIndex = const Value.absent(),
     required double position,
     this.title = const Value.absent(),
     this.color = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       bookId = Value(bookId),
-       position = Value(position),
        createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       updatedAt = Value(updatedAt),
+       bookId = Value(bookId),
+       position = Value(position);
   static Insertable<BookmarkEntry> custom({
     Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? needsSync,
     Expression<String>? bookId,
     Expression<int>? chapterIndex,
     Expression<double>? position,
     Expression<String>? title,
     Expression<String>? color,
-    Expression<DateTime>? deletedAt,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<bool>? needsSync,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (needsSync != null) 'needs_sync': needsSync,
       if (bookId != null) 'book_id': bookId,
       if (chapterIndex != null) 'chapter_index': chapterIndex,
       if (position != null) 'position': position,
       if (title != null) 'title': title,
       if (color != null) 'color': color,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (needsSync != null) 'needs_sync': needsSync,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   BookmarksCompanion copyWith({
     Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? needsSync,
     Value<String>? bookId,
     Value<int?>? chapterIndex,
     Value<double>? position,
     Value<String?>? title,
     Value<String?>? color,
-    Value<DateTime?>? deletedAt,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<bool>? needsSync,
     Value<int>? rowid,
   }) {
     return BookmarksCompanion(
       id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      needsSync: needsSync ?? this.needsSync,
       bookId: bookId ?? this.bookId,
       chapterIndex: chapterIndex ?? this.chapterIndex,
       position: position ?? this.position,
       title: title ?? this.title,
       color: color ?? this.color,
-      deletedAt: deletedAt ?? this.deletedAt,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      needsSync: needsSync ?? this.needsSync,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2351,6 +2351,18 @@ class BookmarksCompanion extends UpdateCompanion<BookmarkEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (needsSync.present) {
+      map['needs_sync'] = Variable<bool>(needsSync.value);
     }
     if (bookId.present) {
       map['book_id'] = Variable<String>(bookId.value);
@@ -2367,18 +2379,6 @@ class BookmarksCompanion extends UpdateCompanion<BookmarkEntry> {
     if (color.present) {
       map['color'] = Variable<String>(color.value);
     }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (needsSync.present) {
-      map['needs_sync'] = Variable<bool>(needsSync.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2389,15 +2389,15 @@ class BookmarksCompanion extends UpdateCompanion<BookmarkEntry> {
   String toString() {
     return (StringBuffer('BookmarksCompanion(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('chapterIndex: $chapterIndex, ')
           ..write('position: $position, ')
           ..write('title: $title, ')
           ..write('color: $color, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2418,6 +2418,54 @@ class $ReadingProgressEntriesTable extends ReadingProgressEntries
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
+    'needsSync',
+  );
+  @override
+  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
+    'needs_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
   @override
@@ -2474,66 +2522,18 @@ class $ReadingProgressEntriesTable extends ReadingProgressEntries
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
-    'needsSync',
-  );
-  @override
-  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
-    'needs_sync',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_sync" IN (0, 1))',
-    ),
-    defaultValue: const Constant(true),
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     bookId,
     currentChapter,
     currentPosition,
     totalReadingSeconds,
     lastReadAt,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    needsSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2551,6 +2551,34 @@ class $ReadingProgressEntriesTable extends ReadingProgressEntries
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('needs_sync')) {
+      context.handle(
+        _needsSyncMeta,
+        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
+      );
     }
     if (data.containsKey('book_id')) {
       context.handle(
@@ -2598,34 +2626,6 @@ class $ReadingProgressEntriesTable extends ReadingProgressEntries
     } else if (isInserting) {
       context.missing(_lastReadAtMeta);
     }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('needs_sync')) {
-      context.handle(
-        _needsSyncMeta,
-        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
-      );
-    }
     return context;
   }
 
@@ -2638,6 +2638,22 @@ class $ReadingProgressEntriesTable extends ReadingProgressEntries
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      needsSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_sync'],
       )!,
       bookId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -2659,22 +2675,6 @@ class $ReadingProgressEntriesTable extends ReadingProgressEntries
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_read_at'],
       )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      needsSync: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_sync'],
-      )!,
     );
   }
 
@@ -2688,6 +2688,18 @@ class ReadingProgressEntry extends DataClass
     implements Insertable<ReadingProgressEntry> {
   /// UUID 字符串主键
   final String id;
+
+  /// 创建时间
+  final DateTime createdAt;
+
+  /// 更新时间
+  final DateTime updatedAt;
+
+  /// 软删除时间（null 表示未删除）
+  final DateTime? deletedAt;
+
+  /// 是否需要同步
+  final bool needsSync;
 
   /// 关联书籍 ID
   final String bookId;
@@ -2703,62 +2715,50 @@ class ReadingProgressEntry extends DataClass
 
   /// 最后阅读时间
   final DateTime lastReadAt;
-
-  /// 创建时间
-  final DateTime createdAt;
-
-  /// 更新时间
-  final DateTime updatedAt;
-
-  /// 软删除时间（null 表示未删除）
-  final DateTime? deletedAt;
-
-  /// 是否需要同步
-  final bool needsSync;
   const ReadingProgressEntry({
     required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.needsSync,
     required this.bookId,
     required this.currentChapter,
     required this.currentPosition,
     required this.totalReadingSeconds,
     required this.lastReadAt,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    required this.needsSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['book_id'] = Variable<String>(bookId);
-    map['current_chapter'] = Variable<int>(currentChapter);
-    map['current_position'] = Variable<double>(currentPosition);
-    map['total_reading_seconds'] = Variable<int>(totalReadingSeconds);
-    map['last_read_at'] = Variable<DateTime>(lastReadAt);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
     map['needs_sync'] = Variable<bool>(needsSync);
+    map['book_id'] = Variable<String>(bookId);
+    map['current_chapter'] = Variable<int>(currentChapter);
+    map['current_position'] = Variable<double>(currentPosition);
+    map['total_reading_seconds'] = Variable<int>(totalReadingSeconds);
+    map['last_read_at'] = Variable<DateTime>(lastReadAt);
     return map;
   }
 
   ReadingProgressEntriesCompanion toCompanion(bool nullToAbsent) {
     return ReadingProgressEntriesCompanion(
       id: Value(id),
-      bookId: Value(bookId),
-      currentChapter: Value(currentChapter),
-      currentPosition: Value(currentPosition),
-      totalReadingSeconds: Value(totalReadingSeconds),
-      lastReadAt: Value(lastReadAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
       needsSync: Value(needsSync),
+      bookId: Value(bookId),
+      currentChapter: Value(currentChapter),
+      currentPosition: Value(currentPosition),
+      totalReadingSeconds: Value(totalReadingSeconds),
+      lastReadAt: Value(lastReadAt),
     );
   }
 
@@ -2769,6 +2769,10 @@ class ReadingProgressEntry extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReadingProgressEntry(
       id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      needsSync: serializer.fromJson<bool>(json['needsSync']),
       bookId: serializer.fromJson<String>(json['bookId']),
       currentChapter: serializer.fromJson<int>(json['currentChapter']),
       currentPosition: serializer.fromJson<double>(json['currentPosition']),
@@ -2776,10 +2780,6 @@ class ReadingProgressEntry extends DataClass
         json['totalReadingSeconds'],
       ),
       lastReadAt: serializer.fromJson<DateTime>(json['lastReadAt']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      needsSync: serializer.fromJson<bool>(json['needsSync']),
     );
   }
   @override
@@ -2787,44 +2787,48 @@ class ReadingProgressEntry extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'needsSync': serializer.toJson<bool>(needsSync),
       'bookId': serializer.toJson<String>(bookId),
       'currentChapter': serializer.toJson<int>(currentChapter),
       'currentPosition': serializer.toJson<double>(currentPosition),
       'totalReadingSeconds': serializer.toJson<int>(totalReadingSeconds),
       'lastReadAt': serializer.toJson<DateTime>(lastReadAt),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'needsSync': serializer.toJson<bool>(needsSync),
     };
   }
 
   ReadingProgressEntry copyWith({
     String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? needsSync,
     String? bookId,
     int? currentChapter,
     double? currentPosition,
     int? totalReadingSeconds,
     DateTime? lastReadAt,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    bool? needsSync,
   }) => ReadingProgressEntry(
     id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    needsSync: needsSync ?? this.needsSync,
     bookId: bookId ?? this.bookId,
     currentChapter: currentChapter ?? this.currentChapter,
     currentPosition: currentPosition ?? this.currentPosition,
     totalReadingSeconds: totalReadingSeconds ?? this.totalReadingSeconds,
     lastReadAt: lastReadAt ?? this.lastReadAt,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    needsSync: needsSync ?? this.needsSync,
   );
   ReadingProgressEntry copyWithCompanion(ReadingProgressEntriesCompanion data) {
     return ReadingProgressEntry(
       id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
       bookId: data.bookId.present ? data.bookId.value : this.bookId,
       currentChapter: data.currentChapter.present
           ? data.currentChapter.value
@@ -2838,10 +2842,6 @@ class ReadingProgressEntry extends DataClass
       lastReadAt: data.lastReadAt.present
           ? data.lastReadAt.value
           : this.lastReadAt,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
     );
   }
 
@@ -2849,15 +2849,15 @@ class ReadingProgressEntry extends DataClass
   String toString() {
     return (StringBuffer('ReadingProgressEntry(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('currentChapter: $currentChapter, ')
           ..write('currentPosition: $currentPosition, ')
           ..write('totalReadingSeconds: $totalReadingSeconds, ')
-          ..write('lastReadAt: $lastReadAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('needsSync: $needsSync')
+          ..write('lastReadAt: $lastReadAt')
           ..write(')'))
         .toString();
   }
@@ -2865,128 +2865,128 @@ class ReadingProgressEntry extends DataClass
   @override
   int get hashCode => Object.hash(
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     bookId,
     currentChapter,
     currentPosition,
     totalReadingSeconds,
     lastReadAt,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    needsSync,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ReadingProgressEntry &&
           other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.needsSync == this.needsSync &&
           other.bookId == this.bookId &&
           other.currentChapter == this.currentChapter &&
           other.currentPosition == this.currentPosition &&
           other.totalReadingSeconds == this.totalReadingSeconds &&
-          other.lastReadAt == this.lastReadAt &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.needsSync == this.needsSync);
+          other.lastReadAt == this.lastReadAt);
 }
 
 class ReadingProgressEntriesCompanion
     extends UpdateCompanion<ReadingProgressEntry> {
   final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> needsSync;
   final Value<String> bookId;
   final Value<int> currentChapter;
   final Value<double> currentPosition;
   final Value<int> totalReadingSeconds;
   final Value<DateTime> lastReadAt;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<bool> needsSync;
   final Value<int> rowid;
   const ReadingProgressEntriesCompanion({
     this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     this.bookId = const Value.absent(),
     this.currentChapter = const Value.absent(),
     this.currentPosition = const Value.absent(),
     this.totalReadingSeconds = const Value.absent(),
     this.lastReadAt = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ReadingProgressEntriesCompanion.insert({
     required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     required String bookId,
     this.currentChapter = const Value.absent(),
     this.currentPosition = const Value.absent(),
     this.totalReadingSeconds = const Value.absent(),
     required DateTime lastReadAt,
-    required DateTime createdAt,
-    required DateTime updatedAt,
-    this.deletedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       bookId = Value(bookId),
-       lastReadAt = Value(lastReadAt),
        createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       updatedAt = Value(updatedAt),
+       bookId = Value(bookId),
+       lastReadAt = Value(lastReadAt);
   static Insertable<ReadingProgressEntry> custom({
     Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? needsSync,
     Expression<String>? bookId,
     Expression<int>? currentChapter,
     Expression<double>? currentPosition,
     Expression<int>? totalReadingSeconds,
     Expression<DateTime>? lastReadAt,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<bool>? needsSync,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (needsSync != null) 'needs_sync': needsSync,
       if (bookId != null) 'book_id': bookId,
       if (currentChapter != null) 'current_chapter': currentChapter,
       if (currentPosition != null) 'current_position': currentPosition,
       if (totalReadingSeconds != null)
         'total_reading_seconds': totalReadingSeconds,
       if (lastReadAt != null) 'last_read_at': lastReadAt,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (needsSync != null) 'needs_sync': needsSync,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   ReadingProgressEntriesCompanion copyWith({
     Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? needsSync,
     Value<String>? bookId,
     Value<int>? currentChapter,
     Value<double>? currentPosition,
     Value<int>? totalReadingSeconds,
     Value<DateTime>? lastReadAt,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<bool>? needsSync,
     Value<int>? rowid,
   }) {
     return ReadingProgressEntriesCompanion(
       id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      needsSync: needsSync ?? this.needsSync,
       bookId: bookId ?? this.bookId,
       currentChapter: currentChapter ?? this.currentChapter,
       currentPosition: currentPosition ?? this.currentPosition,
       totalReadingSeconds: totalReadingSeconds ?? this.totalReadingSeconds,
       lastReadAt: lastReadAt ?? this.lastReadAt,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      needsSync: needsSync ?? this.needsSync,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2996,6 +2996,18 @@ class ReadingProgressEntriesCompanion
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (needsSync.present) {
+      map['needs_sync'] = Variable<bool>(needsSync.value);
     }
     if (bookId.present) {
       map['book_id'] = Variable<String>(bookId.value);
@@ -3012,18 +3024,6 @@ class ReadingProgressEntriesCompanion
     if (lastReadAt.present) {
       map['last_read_at'] = Variable<DateTime>(lastReadAt.value);
     }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (needsSync.present) {
-      map['needs_sync'] = Variable<bool>(needsSync.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3034,15 +3034,15 @@ class ReadingProgressEntriesCompanion
   String toString() {
     return (StringBuffer('ReadingProgressEntriesCompanion(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('currentChapter: $currentChapter, ')
           ..write('currentPosition: $currentPosition, ')
           ..write('totalReadingSeconds: $totalReadingSeconds, ')
           ..write('lastReadAt: $lastReadAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('needsSync: $needsSync, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3063,6 +3063,54 @@ class $ReadingStatsEntriesTable extends ReadingStatsEntries
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
+    'needsSync',
+  );
+  @override
+  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
+    'needs_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
   @override
@@ -3131,67 +3179,19 @@ class $ReadingStatsEntriesTable extends ReadingStatsEntries
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
-    'needsSync',
-  );
-  @override
-  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
-    'needs_sync',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_sync" IN (0, 1))',
-    ),
-    defaultValue: const Constant(true),
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     bookId,
     sessionsCount,
     averageSpeed,
     completionRate,
     startedAt,
     completedAt,
-    deletedAt,
-    createdAt,
-    updatedAt,
-    needsSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3209,6 +3209,34 @@ class $ReadingStatsEntriesTable extends ReadingStatsEntries
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('needs_sync')) {
+      context.handle(
+        _needsSyncMeta,
+        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
+      );
     }
     if (data.containsKey('book_id')) {
       context.handle(
@@ -3260,34 +3288,6 @@ class $ReadingStatsEntriesTable extends ReadingStatsEntries
         ),
       );
     }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('needs_sync')) {
-      context.handle(
-        _needsSyncMeta,
-        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
-      );
-    }
     return context;
   }
 
@@ -3300,6 +3300,22 @@ class $ReadingStatsEntriesTable extends ReadingStatsEntries
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      needsSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_sync'],
       )!,
       bookId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -3325,22 +3341,6 @@ class $ReadingStatsEntriesTable extends ReadingStatsEntries
         DriftSqlType.dateTime,
         data['${effectivePrefix}completed_at'],
       ),
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      needsSync: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_sync'],
-      )!,
     );
   }
 
@@ -3354,6 +3354,18 @@ class ReadingStatsEntry extends DataClass
     implements Insertable<ReadingStatsEntry> {
   /// UUID 字符串主键
   final String id;
+
+  /// 创建时间
+  final DateTime createdAt;
+
+  /// 更新时间
+  final DateTime updatedAt;
+
+  /// 软删除时间（null 表示未删除）
+  final DateTime? deletedAt;
+
+  /// 是否需要同步到云端
+  final bool needsSync;
 
   /// 关联书籍 ID
   final String bookId;
@@ -3372,35 +3384,29 @@ class ReadingStatsEntry extends DataClass
 
   /// 读完时间
   final DateTime? completedAt;
-
-  /// 软删除时间（null 表示未删除）
-  final DateTime? deletedAt;
-
-  /// 创建时间
-  final DateTime createdAt;
-
-  /// 更新时间
-  final DateTime updatedAt;
-
-  /// 是否需要同步到云端
-  final bool needsSync;
   const ReadingStatsEntry({
     required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.needsSync,
     required this.bookId,
     required this.sessionsCount,
     required this.averageSpeed,
     required this.completionRate,
     this.startedAt,
     this.completedAt,
-    this.deletedAt,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.needsSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['needs_sync'] = Variable<bool>(needsSync);
     map['book_id'] = Variable<String>(bookId);
     map['sessions_count'] = Variable<int>(sessionsCount);
     map['average_speed'] = Variable<int>(averageSpeed);
@@ -3411,18 +3417,18 @@ class ReadingStatsEntry extends DataClass
     if (!nullToAbsent || completedAt != null) {
       map['completed_at'] = Variable<DateTime>(completedAt);
     }
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    map['needs_sync'] = Variable<bool>(needsSync);
     return map;
   }
 
   ReadingStatsEntriesCompanion toCompanion(bool nullToAbsent) {
     return ReadingStatsEntriesCompanion(
       id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      needsSync: Value(needsSync),
       bookId: Value(bookId),
       sessionsCount: Value(sessionsCount),
       averageSpeed: Value(averageSpeed),
@@ -3433,12 +3439,6 @@ class ReadingStatsEntry extends DataClass
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(completedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      needsSync: Value(needsSync),
     );
   }
 
@@ -3449,16 +3449,16 @@ class ReadingStatsEntry extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReadingStatsEntry(
       id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      needsSync: serializer.fromJson<bool>(json['needsSync']),
       bookId: serializer.fromJson<String>(json['bookId']),
       sessionsCount: serializer.fromJson<int>(json['sessionsCount']),
       averageSpeed: serializer.fromJson<int>(json['averageSpeed']),
       completionRate: serializer.fromJson<double>(json['completionRate']),
       startedAt: serializer.fromJson<DateTime?>(json['startedAt']),
       completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      needsSync: serializer.fromJson<bool>(json['needsSync']),
     );
   }
   @override
@@ -3466,47 +3466,51 @@ class ReadingStatsEntry extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'needsSync': serializer.toJson<bool>(needsSync),
       'bookId': serializer.toJson<String>(bookId),
       'sessionsCount': serializer.toJson<int>(sessionsCount),
       'averageSpeed': serializer.toJson<int>(averageSpeed),
       'completionRate': serializer.toJson<double>(completionRate),
       'startedAt': serializer.toJson<DateTime?>(startedAt),
       'completedAt': serializer.toJson<DateTime?>(completedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'needsSync': serializer.toJson<bool>(needsSync),
     };
   }
 
   ReadingStatsEntry copyWith({
     String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? needsSync,
     String? bookId,
     int? sessionsCount,
     int? averageSpeed,
     double? completionRate,
     Value<DateTime?> startedAt = const Value.absent(),
     Value<DateTime?> completedAt = const Value.absent(),
-    Value<DateTime?> deletedAt = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    bool? needsSync,
   }) => ReadingStatsEntry(
     id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    needsSync: needsSync ?? this.needsSync,
     bookId: bookId ?? this.bookId,
     sessionsCount: sessionsCount ?? this.sessionsCount,
     averageSpeed: averageSpeed ?? this.averageSpeed,
     completionRate: completionRate ?? this.completionRate,
     startedAt: startedAt.present ? startedAt.value : this.startedAt,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    needsSync: needsSync ?? this.needsSync,
   );
   ReadingStatsEntry copyWithCompanion(ReadingStatsEntriesCompanion data) {
     return ReadingStatsEntry(
       id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
       bookId: data.bookId.present ? data.bookId.value : this.bookId,
       sessionsCount: data.sessionsCount.present
           ? data.sessionsCount.value
@@ -3521,10 +3525,6 @@ class ReadingStatsEntry extends DataClass
       completedAt: data.completedAt.present
           ? data.completedAt.value
           : this.completedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
     );
   }
 
@@ -3532,16 +3532,16 @@ class ReadingStatsEntry extends DataClass
   String toString() {
     return (StringBuffer('ReadingStatsEntry(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('sessionsCount: $sessionsCount, ')
           ..write('averageSpeed: $averageSpeed, ')
           ..write('completionRate: $completionRate, ')
           ..write('startedAt: $startedAt, ')
-          ..write('completedAt: $completedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync')
+          ..write('completedAt: $completedAt')
           ..write(')'))
         .toString();
   }
@@ -3549,134 +3549,134 @@ class ReadingStatsEntry extends DataClass
   @override
   int get hashCode => Object.hash(
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     bookId,
     sessionsCount,
     averageSpeed,
     completionRate,
     startedAt,
     completedAt,
-    deletedAt,
-    createdAt,
-    updatedAt,
-    needsSync,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ReadingStatsEntry &&
           other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.needsSync == this.needsSync &&
           other.bookId == this.bookId &&
           other.sessionsCount == this.sessionsCount &&
           other.averageSpeed == this.averageSpeed &&
           other.completionRate == this.completionRate &&
           other.startedAt == this.startedAt &&
-          other.completedAt == this.completedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.needsSync == this.needsSync);
+          other.completedAt == this.completedAt);
 }
 
 class ReadingStatsEntriesCompanion extends UpdateCompanion<ReadingStatsEntry> {
   final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> needsSync;
   final Value<String> bookId;
   final Value<int> sessionsCount;
   final Value<int> averageSpeed;
   final Value<double> completionRate;
   final Value<DateTime?> startedAt;
   final Value<DateTime?> completedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<bool> needsSync;
   final Value<int> rowid;
   const ReadingStatsEntriesCompanion({
     this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     this.bookId = const Value.absent(),
     this.sessionsCount = const Value.absent(),
     this.averageSpeed = const Value.absent(),
     this.completionRate = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.completedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ReadingStatsEntriesCompanion.insert({
     required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     required String bookId,
     this.sessionsCount = const Value.absent(),
     this.averageSpeed = const Value.absent(),
     this.completionRate = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.completedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       bookId = Value(bookId),
        createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       updatedAt = Value(updatedAt),
+       bookId = Value(bookId);
   static Insertable<ReadingStatsEntry> custom({
     Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? needsSync,
     Expression<String>? bookId,
     Expression<int>? sessionsCount,
     Expression<int>? averageSpeed,
     Expression<double>? completionRate,
     Expression<DateTime>? startedAt,
     Expression<DateTime>? completedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<bool>? needsSync,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (needsSync != null) 'needs_sync': needsSync,
       if (bookId != null) 'book_id': bookId,
       if (sessionsCount != null) 'sessions_count': sessionsCount,
       if (averageSpeed != null) 'average_speed': averageSpeed,
       if (completionRate != null) 'completion_rate': completionRate,
       if (startedAt != null) 'started_at': startedAt,
       if (completedAt != null) 'completed_at': completedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (needsSync != null) 'needs_sync': needsSync,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   ReadingStatsEntriesCompanion copyWith({
     Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? needsSync,
     Value<String>? bookId,
     Value<int>? sessionsCount,
     Value<int>? averageSpeed,
     Value<double>? completionRate,
     Value<DateTime?>? startedAt,
     Value<DateTime?>? completedAt,
-    Value<DateTime?>? deletedAt,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<bool>? needsSync,
     Value<int>? rowid,
   }) {
     return ReadingStatsEntriesCompanion(
       id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      needsSync: needsSync ?? this.needsSync,
       bookId: bookId ?? this.bookId,
       sessionsCount: sessionsCount ?? this.sessionsCount,
       averageSpeed: averageSpeed ?? this.averageSpeed,
       completionRate: completionRate ?? this.completionRate,
       startedAt: startedAt ?? this.startedAt,
       completedAt: completedAt ?? this.completedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      needsSync: needsSync ?? this.needsSync,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3686,6 +3686,18 @@ class ReadingStatsEntriesCompanion extends UpdateCompanion<ReadingStatsEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (needsSync.present) {
+      map['needs_sync'] = Variable<bool>(needsSync.value);
     }
     if (bookId.present) {
       map['book_id'] = Variable<String>(bookId.value);
@@ -3705,18 +3717,6 @@ class ReadingStatsEntriesCompanion extends UpdateCompanion<ReadingStatsEntry> {
     if (completedAt.present) {
       map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (needsSync.present) {
-      map['needs_sync'] = Variable<bool>(needsSync.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3727,16 +3727,16 @@ class ReadingStatsEntriesCompanion extends UpdateCompanion<ReadingStatsEntry> {
   String toString() {
     return (StringBuffer('ReadingStatsEntriesCompanion(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('sessionsCount: $sessionsCount, ')
           ..write('averageSpeed: $averageSpeed, ')
           ..write('completionRate: $completionRate, ')
           ..write('startedAt: $startedAt, ')
           ..write('completedAt: $completedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3756,6 +3756,54 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteEntry> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
+    'needsSync',
+  );
+  @override
+  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
+    'needs_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
   @override
@@ -3841,57 +3889,13 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteEntry> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
-    'needsSync',
-  );
-  @override
-  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
-    'needs_sync',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_sync" IN (0, 1))',
-    ),
-    defaultValue: const Constant(true),
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     bookId,
     chapterIndex,
     content,
@@ -3900,10 +3904,6 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteEntry> {
     positionEnd,
     noteType,
     color,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    needsSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3921,6 +3921,34 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteEntry> {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('needs_sync')) {
+      context.handle(
+        _needsSyncMeta,
+        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
+      );
     }
     if (data.containsKey('book_id')) {
       context.handle(
@@ -3985,34 +4013,6 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteEntry> {
         color.isAcceptableOrUnknown(data['color']!, _colorMeta),
       );
     }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('needs_sync')) {
-      context.handle(
-        _needsSyncMeta,
-        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
-      );
-    }
     return context;
   }
 
@@ -4025,6 +4025,22 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteEntry> {
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      needsSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_sync'],
       )!,
       bookId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -4058,22 +4074,6 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteEntry> {
         DriftSqlType.string,
         data['${effectivePrefix}color'],
       ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      needsSync: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_sync'],
-      )!,
     );
   }
 
@@ -4086,6 +4086,18 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteEntry> {
 class NoteEntry extends DataClass implements Insertable<NoteEntry> {
   /// UUID 字符串主键
   final String id;
+
+  /// 创建时间
+  final DateTime createdAt;
+
+  /// 更新时间
+  final DateTime updatedAt;
+
+  /// 软删除时间（null 表示未删除）
+  final DateTime? deletedAt;
+
+  /// 是否需要同步
+  final bool needsSync;
 
   /// 关联书籍 ID
   final String bookId;
@@ -4110,20 +4122,12 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
 
   /// 标注颜色
   final String? color;
-
-  /// 创建时间
-  final DateTime createdAt;
-
-  /// 更新时间
-  final DateTime updatedAt;
-
-  /// 软删除时间（null 表示未删除）
-  final DateTime? deletedAt;
-
-  /// 是否需要同步
-  final bool needsSync;
   const NoteEntry({
     required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.needsSync,
     required this.bookId,
     this.chapterIndex,
     required this.content,
@@ -4132,15 +4136,17 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
     this.positionEnd,
     required this.noteType,
     this.color,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    required this.needsSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['needs_sync'] = Variable<bool>(needsSync);
     map['book_id'] = Variable<String>(bookId);
     if (!nullToAbsent || chapterIndex != null) {
       map['chapter_index'] = Variable<int>(chapterIndex);
@@ -4159,18 +4165,18 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
     if (!nullToAbsent || color != null) {
       map['color'] = Variable<String>(color);
     }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    map['needs_sync'] = Variable<bool>(needsSync);
     return map;
   }
 
   NotesCompanion toCompanion(bool nullToAbsent) {
     return NotesCompanion(
       id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      needsSync: Value(needsSync),
       bookId: Value(bookId),
       chapterIndex: chapterIndex == null && nullToAbsent
           ? const Value.absent()
@@ -4189,12 +4195,6 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
       color: color == null && nullToAbsent
           ? const Value.absent()
           : Value(color),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      needsSync: Value(needsSync),
     );
   }
 
@@ -4205,6 +4205,10 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return NoteEntry(
       id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      needsSync: serializer.fromJson<bool>(json['needsSync']),
       bookId: serializer.fromJson<String>(json['bookId']),
       chapterIndex: serializer.fromJson<int?>(json['chapterIndex']),
       content: serializer.fromJson<String>(json['content']),
@@ -4213,10 +4217,6 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
       positionEnd: serializer.fromJson<double?>(json['positionEnd']),
       noteType: serializer.fromJson<String>(json['noteType']),
       color: serializer.fromJson<String?>(json['color']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      needsSync: serializer.fromJson<bool>(json['needsSync']),
     );
   }
   @override
@@ -4224,6 +4224,10 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'needsSync': serializer.toJson<bool>(needsSync),
       'bookId': serializer.toJson<String>(bookId),
       'chapterIndex': serializer.toJson<int?>(chapterIndex),
       'content': serializer.toJson<String>(content),
@@ -4232,15 +4236,15 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
       'positionEnd': serializer.toJson<double?>(positionEnd),
       'noteType': serializer.toJson<String>(noteType),
       'color': serializer.toJson<String?>(color),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'needsSync': serializer.toJson<bool>(needsSync),
     };
   }
 
   NoteEntry copyWith({
     String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? needsSync,
     String? bookId,
     Value<int?> chapterIndex = const Value.absent(),
     String? content,
@@ -4249,12 +4253,12 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
     Value<double?> positionEnd = const Value.absent(),
     String? noteType,
     Value<String?> color = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    bool? needsSync,
   }) => NoteEntry(
     id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    needsSync: needsSync ?? this.needsSync,
     bookId: bookId ?? this.bookId,
     chapterIndex: chapterIndex.present ? chapterIndex.value : this.chapterIndex,
     content: content ?? this.content,
@@ -4265,14 +4269,14 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
     positionEnd: positionEnd.present ? positionEnd.value : this.positionEnd,
     noteType: noteType ?? this.noteType,
     color: color.present ? color.value : this.color,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    needsSync: needsSync ?? this.needsSync,
   );
   NoteEntry copyWithCompanion(NotesCompanion data) {
     return NoteEntry(
       id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
       bookId: data.bookId.present ? data.bookId.value : this.bookId,
       chapterIndex: data.chapterIndex.present
           ? data.chapterIndex.value
@@ -4287,10 +4291,6 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
           : this.positionEnd,
       noteType: data.noteType.present ? data.noteType.value : this.noteType,
       color: data.color.present ? data.color.value : this.color,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
     );
   }
 
@@ -4298,6 +4298,10 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
   String toString() {
     return (StringBuffer('NoteEntry(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('chapterIndex: $chapterIndex, ')
           ..write('content: $content, ')
@@ -4305,11 +4309,7 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
           ..write('positionStart: $positionStart, ')
           ..write('positionEnd: $positionEnd, ')
           ..write('noteType: $noteType, ')
-          ..write('color: $color, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('needsSync: $needsSync')
+          ..write('color: $color')
           ..write(')'))
         .toString();
   }
@@ -4317,6 +4317,10 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
   @override
   int get hashCode => Object.hash(
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     bookId,
     chapterIndex,
     content,
@@ -4325,16 +4329,16 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
     positionEnd,
     noteType,
     color,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    needsSync,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is NoteEntry &&
           other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.needsSync == this.needsSync &&
           other.bookId == this.bookId &&
           other.chapterIndex == this.chapterIndex &&
           other.content == this.content &&
@@ -4342,15 +4346,15 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
           other.positionStart == this.positionStart &&
           other.positionEnd == this.positionEnd &&
           other.noteType == this.noteType &&
-          other.color == this.color &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.needsSync == this.needsSync);
+          other.color == this.color);
 }
 
 class NotesCompanion extends UpdateCompanion<NoteEntry> {
   final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> needsSync;
   final Value<String> bookId;
   final Value<int?> chapterIndex;
   final Value<String> content;
@@ -4359,13 +4363,13 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
   final Value<double?> positionEnd;
   final Value<String> noteType;
   final Value<String?> color;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<bool> needsSync;
   final Value<int> rowid;
   const NotesCompanion({
     this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     this.bookId = const Value.absent(),
     this.chapterIndex = const Value.absent(),
     this.content = const Value.absent(),
@@ -4374,14 +4378,14 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
     this.positionEnd = const Value.absent(),
     this.noteType = const Value.absent(),
     this.color = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   NotesCompanion.insert({
     required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     required String bookId,
     this.chapterIndex = const Value.absent(),
     required String content,
@@ -4390,19 +4394,19 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
     this.positionEnd = const Value.absent(),
     required String noteType,
     this.color = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
-    this.deletedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
        bookId = Value(bookId),
        content = Value(content),
-       noteType = Value(noteType),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       noteType = Value(noteType);
   static Insertable<NoteEntry> custom({
     Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? needsSync,
     Expression<String>? bookId,
     Expression<int>? chapterIndex,
     Expression<String>? content,
@@ -4411,14 +4415,14 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
     Expression<double>? positionEnd,
     Expression<String>? noteType,
     Expression<String>? color,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<bool>? needsSync,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (needsSync != null) 'needs_sync': needsSync,
       if (bookId != null) 'book_id': bookId,
       if (chapterIndex != null) 'chapter_index': chapterIndex,
       if (content != null) 'content': content,
@@ -4427,16 +4431,16 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
       if (positionEnd != null) 'position_end': positionEnd,
       if (noteType != null) 'note_type': noteType,
       if (color != null) 'color': color,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (needsSync != null) 'needs_sync': needsSync,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   NotesCompanion copyWith({
     Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? needsSync,
     Value<String>? bookId,
     Value<int?>? chapterIndex,
     Value<String>? content,
@@ -4445,14 +4449,14 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
     Value<double?>? positionEnd,
     Value<String>? noteType,
     Value<String?>? color,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<bool>? needsSync,
     Value<int>? rowid,
   }) {
     return NotesCompanion(
       id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      needsSync: needsSync ?? this.needsSync,
       bookId: bookId ?? this.bookId,
       chapterIndex: chapterIndex ?? this.chapterIndex,
       content: content ?? this.content,
@@ -4461,10 +4465,6 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
       positionEnd: positionEnd ?? this.positionEnd,
       noteType: noteType ?? this.noteType,
       color: color ?? this.color,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      needsSync: needsSync ?? this.needsSync,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4474,6 +4474,18 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (needsSync.present) {
+      map['needs_sync'] = Variable<bool>(needsSync.value);
     }
     if (bookId.present) {
       map['book_id'] = Variable<String>(bookId.value);
@@ -4499,18 +4511,6 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
     if (color.present) {
       map['color'] = Variable<String>(color.value);
     }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (needsSync.present) {
-      map['needs_sync'] = Variable<bool>(needsSync.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4521,6 +4521,10 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
   String toString() {
     return (StringBuffer('NotesCompanion(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('chapterIndex: $chapterIndex, ')
           ..write('content: $content, ')
@@ -4529,10 +4533,6 @@ class NotesCompanion extends UpdateCompanion<NoteEntry> {
           ..write('positionEnd: $positionEnd, ')
           ..write('noteType: $noteType, ')
           ..write('color: $color, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('needsSync: $needsSync, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4553,6 +4553,54 @@ class $VocabularyEntriesTable extends VocabularyEntries
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
+    'needsSync',
+  );
+  @override
+  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
+    'needs_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
   @override
@@ -4673,57 +4721,13 @@ class $VocabularyEntriesTable extends VocabularyEntries
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
-    'needsSync',
-  );
-  @override
-  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
-    'needs_sync',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_sync" IN (0, 1))',
-    ),
-    defaultValue: const Constant(true),
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     bookId,
     word,
     contextSentence,
@@ -4735,10 +4739,6 @@ class $VocabularyEntriesTable extends VocabularyEntries
     masteryLevel,
     reviewCount,
     nextReviewAt,
-    deletedAt,
-    createdAt,
-    updatedAt,
-    needsSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4756,6 +4756,34 @@ class $VocabularyEntriesTable extends VocabularyEntries
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('needs_sync')) {
+      context.handle(
+        _needsSyncMeta,
+        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
+      );
     }
     if (data.containsKey('book_id')) {
       context.handle(
@@ -4845,34 +4873,6 @@ class $VocabularyEntriesTable extends VocabularyEntries
         ),
       );
     }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('needs_sync')) {
-      context.handle(
-        _needsSyncMeta,
-        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
-      );
-    }
     return context;
   }
 
@@ -4885,6 +4885,22 @@ class $VocabularyEntriesTable extends VocabularyEntries
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      needsSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_sync'],
       )!,
       bookId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -4930,22 +4946,6 @@ class $VocabularyEntriesTable extends VocabularyEntries
         DriftSqlType.dateTime,
         data['${effectivePrefix}next_review_at'],
       ),
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      needsSync: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_sync'],
-      )!,
     );
   }
 
@@ -4958,6 +4958,18 @@ class $VocabularyEntriesTable extends VocabularyEntries
 class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
   /// UUID 字符串主键
   final String id;
+
+  /// 创建时间
+  final DateTime createdAt;
+
+  /// 更新时间
+  final DateTime updatedAt;
+
+  /// 软删除时间（null 表示未删除）
+  final DateTime? deletedAt;
+
+  /// 是否需要同步到云端
+  final bool needsSync;
 
   /// 关联书籍 ID（生词来源）
   final String bookId;
@@ -4991,20 +5003,12 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
 
   /// 下次复习时间（间隔复习算法）
   final DateTime? nextReviewAt;
-
-  /// 软删除时间（null 表示未删除）
-  final DateTime? deletedAt;
-
-  /// 创建时间
-  final DateTime createdAt;
-
-  /// 更新时间
-  final DateTime updatedAt;
-
-  /// 是否需要同步到云端
-  final bool needsSync;
   const VocabularyEntry({
     required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.needsSync,
     required this.bookId,
     required this.word,
     this.contextSentence,
@@ -5016,15 +5020,17 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
     required this.masteryLevel,
     required this.reviewCount,
     this.nextReviewAt,
-    this.deletedAt,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.needsSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['needs_sync'] = Variable<bool>(needsSync);
     map['book_id'] = Variable<String>(bookId);
     map['word'] = Variable<String>(word);
     if (!nullToAbsent || contextSentence != null) {
@@ -5050,18 +5056,18 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
     if (!nullToAbsent || nextReviewAt != null) {
       map['next_review_at'] = Variable<DateTime>(nextReviewAt);
     }
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    map['needs_sync'] = Variable<bool>(needsSync);
     return map;
   }
 
   VocabularyEntriesCompanion toCompanion(bool nullToAbsent) {
     return VocabularyEntriesCompanion(
       id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      needsSync: Value(needsSync),
       bookId: Value(bookId),
       word: Value(word),
       contextSentence: contextSentence == null && nullToAbsent
@@ -5087,12 +5093,6 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
       nextReviewAt: nextReviewAt == null && nullToAbsent
           ? const Value.absent()
           : Value(nextReviewAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      needsSync: Value(needsSync),
     );
   }
 
@@ -5103,6 +5103,10 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return VocabularyEntry(
       id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      needsSync: serializer.fromJson<bool>(json['needsSync']),
       bookId: serializer.fromJson<String>(json['bookId']),
       word: serializer.fromJson<String>(json['word']),
       contextSentence: serializer.fromJson<String?>(json['contextSentence']),
@@ -5114,10 +5118,6 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
       masteryLevel: serializer.fromJson<String>(json['masteryLevel']),
       reviewCount: serializer.fromJson<int>(json['reviewCount']),
       nextReviewAt: serializer.fromJson<DateTime?>(json['nextReviewAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      needsSync: serializer.fromJson<bool>(json['needsSync']),
     );
   }
   @override
@@ -5125,6 +5125,10 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'needsSync': serializer.toJson<bool>(needsSync),
       'bookId': serializer.toJson<String>(bookId),
       'word': serializer.toJson<String>(word),
       'contextSentence': serializer.toJson<String?>(contextSentence),
@@ -5136,15 +5140,15 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
       'masteryLevel': serializer.toJson<String>(masteryLevel),
       'reviewCount': serializer.toJson<int>(reviewCount),
       'nextReviewAt': serializer.toJson<DateTime?>(nextReviewAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'needsSync': serializer.toJson<bool>(needsSync),
     };
   }
 
   VocabularyEntry copyWith({
     String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? needsSync,
     String? bookId,
     String? word,
     Value<String?> contextSentence = const Value.absent(),
@@ -5156,12 +5160,12 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
     String? masteryLevel,
     int? reviewCount,
     Value<DateTime?> nextReviewAt = const Value.absent(),
-    Value<DateTime?> deletedAt = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    bool? needsSync,
   }) => VocabularyEntry(
     id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    needsSync: needsSync ?? this.needsSync,
     bookId: bookId ?? this.bookId,
     word: word ?? this.word,
     contextSentence: contextSentence.present
@@ -5175,14 +5179,14 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
     masteryLevel: masteryLevel ?? this.masteryLevel,
     reviewCount: reviewCount ?? this.reviewCount,
     nextReviewAt: nextReviewAt.present ? nextReviewAt.value : this.nextReviewAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    needsSync: needsSync ?? this.needsSync,
   );
   VocabularyEntry copyWithCompanion(VocabularyEntriesCompanion data) {
     return VocabularyEntry(
       id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
       bookId: data.bookId.present ? data.bookId.value : this.bookId,
       word: data.word.present ? data.word.value : this.word,
       contextSentence: data.contextSentence.present
@@ -5208,10 +5212,6 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
       nextReviewAt: data.nextReviewAt.present
           ? data.nextReviewAt.value
           : this.nextReviewAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
     );
   }
 
@@ -5219,6 +5219,10 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
   String toString() {
     return (StringBuffer('VocabularyEntry(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('word: $word, ')
           ..write('contextSentence: $contextSentence, ')
@@ -5229,11 +5233,7 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
           ..write('partOfSpeech: $partOfSpeech, ')
           ..write('masteryLevel: $masteryLevel, ')
           ..write('reviewCount: $reviewCount, ')
-          ..write('nextReviewAt: $nextReviewAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync')
+          ..write('nextReviewAt: $nextReviewAt')
           ..write(')'))
         .toString();
   }
@@ -5241,6 +5241,10 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
   @override
   int get hashCode => Object.hash(
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     bookId,
     word,
     contextSentence,
@@ -5252,16 +5256,16 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
     masteryLevel,
     reviewCount,
     nextReviewAt,
-    deletedAt,
-    createdAt,
-    updatedAt,
-    needsSync,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is VocabularyEntry &&
           other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.needsSync == this.needsSync &&
           other.bookId == this.bookId &&
           other.word == this.word &&
           other.contextSentence == this.contextSentence &&
@@ -5272,15 +5276,15 @@ class VocabularyEntry extends DataClass implements Insertable<VocabularyEntry> {
           other.partOfSpeech == this.partOfSpeech &&
           other.masteryLevel == this.masteryLevel &&
           other.reviewCount == this.reviewCount &&
-          other.nextReviewAt == this.nextReviewAt &&
-          other.deletedAt == this.deletedAt &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.needsSync == this.needsSync);
+          other.nextReviewAt == this.nextReviewAt);
 }
 
 class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
   final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> needsSync;
   final Value<String> bookId;
   final Value<String> word;
   final Value<String?> contextSentence;
@@ -5292,13 +5296,13 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
   final Value<String> masteryLevel;
   final Value<int> reviewCount;
   final Value<DateTime?> nextReviewAt;
-  final Value<DateTime?> deletedAt;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<bool> needsSync;
   final Value<int> rowid;
   const VocabularyEntriesCompanion({
     this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     this.bookId = const Value.absent(),
     this.word = const Value.absent(),
     this.contextSentence = const Value.absent(),
@@ -5310,14 +5314,14 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
     this.masteryLevel = const Value.absent(),
     this.reviewCount = const Value.absent(),
     this.nextReviewAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   VocabularyEntriesCompanion.insert({
     required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     required String bookId,
     required String word,
     this.contextSentence = const Value.absent(),
@@ -5329,18 +5333,18 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
     this.masteryLevel = const Value.absent(),
     this.reviewCount = const Value.absent(),
     this.nextReviewAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       bookId = Value(bookId),
-       word = Value(word),
        createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       updatedAt = Value(updatedAt),
+       bookId = Value(bookId),
+       word = Value(word);
   static Insertable<VocabularyEntry> custom({
     Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? needsSync,
     Expression<String>? bookId,
     Expression<String>? word,
     Expression<String>? contextSentence,
@@ -5352,14 +5356,14 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
     Expression<String>? masteryLevel,
     Expression<int>? reviewCount,
     Expression<DateTime>? nextReviewAt,
-    Expression<DateTime>? deletedAt,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<bool>? needsSync,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (needsSync != null) 'needs_sync': needsSync,
       if (bookId != null) 'book_id': bookId,
       if (word != null) 'word': word,
       if (contextSentence != null) 'context_sentence': contextSentence,
@@ -5371,16 +5375,16 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
       if (masteryLevel != null) 'mastery_level': masteryLevel,
       if (reviewCount != null) 'review_count': reviewCount,
       if (nextReviewAt != null) 'next_review_at': nextReviewAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (needsSync != null) 'needs_sync': needsSync,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   VocabularyEntriesCompanion copyWith({
     Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? needsSync,
     Value<String>? bookId,
     Value<String>? word,
     Value<String?>? contextSentence,
@@ -5392,14 +5396,14 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
     Value<String>? masteryLevel,
     Value<int>? reviewCount,
     Value<DateTime?>? nextReviewAt,
-    Value<DateTime?>? deletedAt,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<bool>? needsSync,
     Value<int>? rowid,
   }) {
     return VocabularyEntriesCompanion(
       id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      needsSync: needsSync ?? this.needsSync,
       bookId: bookId ?? this.bookId,
       word: word ?? this.word,
       contextSentence: contextSentence ?? this.contextSentence,
@@ -5411,10 +5415,6 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
       masteryLevel: masteryLevel ?? this.masteryLevel,
       reviewCount: reviewCount ?? this.reviewCount,
       nextReviewAt: nextReviewAt ?? this.nextReviewAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      needsSync: needsSync ?? this.needsSync,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5424,6 +5424,18 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (needsSync.present) {
+      map['needs_sync'] = Variable<bool>(needsSync.value);
     }
     if (bookId.present) {
       map['book_id'] = Variable<String>(bookId.value);
@@ -5458,18 +5470,6 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
     if (nextReviewAt.present) {
       map['next_review_at'] = Variable<DateTime>(nextReviewAt.value);
     }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (needsSync.present) {
-      map['needs_sync'] = Variable<bool>(needsSync.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5480,6 +5480,10 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
   String toString() {
     return (StringBuffer('VocabularyEntriesCompanion(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('bookId: $bookId, ')
           ..write('word: $word, ')
           ..write('contextSentence: $contextSentence, ')
@@ -5491,10 +5495,6 @@ class VocabularyEntriesCompanion extends UpdateCompanion<VocabularyEntry> {
           ..write('masteryLevel: $masteryLevel, ')
           ..write('reviewCount: $reviewCount, ')
           ..write('nextReviewAt: $nextReviewAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5514,6 +5514,54 @@ class $PluginsTable extends Plugins with TableInfo<$PluginsTable, PluginEntry> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
+    'needsSync',
+  );
+  @override
+  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
+    'needs_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
@@ -5601,57 +5649,13 @@ class $PluginsTable extends Plugins with TableInfo<$PluginsTable, PluginEntry> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
-    'needsSync',
-  );
-  @override
-  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
-    'needs_sync',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_sync" IN (0, 1))',
-    ),
-    defaultValue: const Constant(true),
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     name,
     version,
     description,
@@ -5660,10 +5664,6 @@ class $PluginsTable extends Plugins with TableInfo<$PluginsTable, PluginEntry> {
     config,
     isEnabled,
     installedAt,
-    deletedAt,
-    createdAt,
-    updatedAt,
-    needsSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5681,6 +5681,34 @@ class $PluginsTable extends Plugins with TableInfo<$PluginsTable, PluginEntry> {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('needs_sync')) {
+      context.handle(
+        _needsSyncMeta,
+        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
+      );
     }
     if (data.containsKey('name')) {
       context.handle(
@@ -5742,34 +5770,6 @@ class $PluginsTable extends Plugins with TableInfo<$PluginsTable, PluginEntry> {
     } else if (isInserting) {
       context.missing(_installedAtMeta);
     }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('needs_sync')) {
-      context.handle(
-        _needsSyncMeta,
-        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
-      );
-    }
     return context;
   }
 
@@ -5782,6 +5782,22 @@ class $PluginsTable extends Plugins with TableInfo<$PluginsTable, PluginEntry> {
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      needsSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_sync'],
       )!,
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -5815,22 +5831,6 @@ class $PluginsTable extends Plugins with TableInfo<$PluginsTable, PluginEntry> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}installed_at'],
       )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      needsSync: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_sync'],
-      )!,
     );
   }
 
@@ -5843,6 +5843,18 @@ class $PluginsTable extends Plugins with TableInfo<$PluginsTable, PluginEntry> {
 class PluginEntry extends DataClass implements Insertable<PluginEntry> {
   /// UUID 字符串主键
   final String id;
+
+  /// 创建时间
+  final DateTime createdAt;
+
+  /// 更新时间
+  final DateTime updatedAt;
+
+  /// 软删除时间（null 表示未删除）
+  final DateTime? deletedAt;
+
+  /// 是否需要同步到云端
+  final bool needsSync;
 
   /// 插件名称
   final String name;
@@ -5867,20 +5879,12 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
 
   /// 安装时间
   final DateTime installedAt;
-
-  /// 软删除时间（null 表示未删除）
-  final DateTime? deletedAt;
-
-  /// 创建时间
-  final DateTime createdAt;
-
-  /// 更新时间
-  final DateTime updatedAt;
-
-  /// 是否需要同步到云端
-  final bool needsSync;
   const PluginEntry({
     required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.needsSync,
     required this.name,
     required this.version,
     this.description,
@@ -5889,15 +5893,17 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
     this.config,
     required this.isEnabled,
     required this.installedAt,
-    this.deletedAt,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.needsSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['needs_sync'] = Variable<bool>(needsSync);
     map['name'] = Variable<String>(name);
     map['version'] = Variable<String>(version);
     if (!nullToAbsent || description != null) {
@@ -5914,18 +5920,18 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
     }
     map['is_enabled'] = Variable<bool>(isEnabled);
     map['installed_at'] = Variable<DateTime>(installedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    map['needs_sync'] = Variable<bool>(needsSync);
     return map;
   }
 
   PluginsCompanion toCompanion(bool nullToAbsent) {
     return PluginsCompanion(
       id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      needsSync: Value(needsSync),
       name: Value(name),
       version: Value(version),
       description: description == null && nullToAbsent
@@ -5942,12 +5948,6 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
           : Value(config),
       isEnabled: Value(isEnabled),
       installedAt: Value(installedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      needsSync: Value(needsSync),
     );
   }
 
@@ -5958,6 +5958,10 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PluginEntry(
       id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      needsSync: serializer.fromJson<bool>(json['needsSync']),
       name: serializer.fromJson<String>(json['name']),
       version: serializer.fromJson<String>(json['version']),
       description: serializer.fromJson<String?>(json['description']),
@@ -5966,10 +5970,6 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
       config: serializer.fromJson<String?>(json['config']),
       isEnabled: serializer.fromJson<bool>(json['isEnabled']),
       installedAt: serializer.fromJson<DateTime>(json['installedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      needsSync: serializer.fromJson<bool>(json['needsSync']),
     );
   }
   @override
@@ -5977,6 +5977,10 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'needsSync': serializer.toJson<bool>(needsSync),
       'name': serializer.toJson<String>(name),
       'version': serializer.toJson<String>(version),
       'description': serializer.toJson<String?>(description),
@@ -5985,15 +5989,15 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
       'config': serializer.toJson<String?>(config),
       'isEnabled': serializer.toJson<bool>(isEnabled),
       'installedAt': serializer.toJson<DateTime>(installedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'needsSync': serializer.toJson<bool>(needsSync),
     };
   }
 
   PluginEntry copyWith({
     String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? needsSync,
     String? name,
     String? version,
     Value<String?> description = const Value.absent(),
@@ -6002,12 +6006,12 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
     Value<String?> config = const Value.absent(),
     bool? isEnabled,
     DateTime? installedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    bool? needsSync,
   }) => PluginEntry(
     id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    needsSync: needsSync ?? this.needsSync,
     name: name ?? this.name,
     version: version ?? this.version,
     description: description.present ? description.value : this.description,
@@ -6016,14 +6020,14 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
     config: config.present ? config.value : this.config,
     isEnabled: isEnabled ?? this.isEnabled,
     installedAt: installedAt ?? this.installedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    needsSync: needsSync ?? this.needsSync,
   );
   PluginEntry copyWithCompanion(PluginsCompanion data) {
     return PluginEntry(
       id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
       name: data.name.present ? data.name.value : this.name,
       version: data.version.present ? data.version.value : this.version,
       description: data.description.present
@@ -6036,10 +6040,6 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
       installedAt: data.installedAt.present
           ? data.installedAt.value
           : this.installedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
     );
   }
 
@@ -6047,6 +6047,10 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
   String toString() {
     return (StringBuffer('PluginEntry(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('name: $name, ')
           ..write('version: $version, ')
           ..write('description: $description, ')
@@ -6054,11 +6058,7 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
           ..write('sourceUrl: $sourceUrl, ')
           ..write('config: $config, ')
           ..write('isEnabled: $isEnabled, ')
-          ..write('installedAt: $installedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync')
+          ..write('installedAt: $installedAt')
           ..write(')'))
         .toString();
   }
@@ -6066,6 +6066,10 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
   @override
   int get hashCode => Object.hash(
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     name,
     version,
     description,
@@ -6074,16 +6078,16 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
     config,
     isEnabled,
     installedAt,
-    deletedAt,
-    createdAt,
-    updatedAt,
-    needsSync,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is PluginEntry &&
           other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.needsSync == this.needsSync &&
           other.name == this.name &&
           other.version == this.version &&
           other.description == this.description &&
@@ -6091,15 +6095,15 @@ class PluginEntry extends DataClass implements Insertable<PluginEntry> {
           other.sourceUrl == this.sourceUrl &&
           other.config == this.config &&
           other.isEnabled == this.isEnabled &&
-          other.installedAt == this.installedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.needsSync == this.needsSync);
+          other.installedAt == this.installedAt);
 }
 
 class PluginsCompanion extends UpdateCompanion<PluginEntry> {
   final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> needsSync;
   final Value<String> name;
   final Value<String> version;
   final Value<String?> description;
@@ -6108,13 +6112,13 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
   final Value<String?> config;
   final Value<bool> isEnabled;
   final Value<DateTime> installedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<bool> needsSync;
   final Value<int> rowid;
   const PluginsCompanion({
     this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     this.name = const Value.absent(),
     this.version = const Value.absent(),
     this.description = const Value.absent(),
@@ -6123,14 +6127,14 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
     this.config = const Value.absent(),
     this.isEnabled = const Value.absent(),
     this.installedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PluginsCompanion.insert({
     required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     required String name,
     required String version,
     this.description = const Value.absent(),
@@ -6139,19 +6143,19 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
     this.config = const Value.absent(),
     this.isEnabled = const Value.absent(),
     required DateTime installedAt,
-    this.deletedAt = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
        name = Value(name),
        version = Value(version),
-       installedAt = Value(installedAt),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       installedAt = Value(installedAt);
   static Insertable<PluginEntry> custom({
     Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? needsSync,
     Expression<String>? name,
     Expression<String>? version,
     Expression<String>? description,
@@ -6160,14 +6164,14 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
     Expression<String>? config,
     Expression<bool>? isEnabled,
     Expression<DateTime>? installedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<bool>? needsSync,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (needsSync != null) 'needs_sync': needsSync,
       if (name != null) 'name': name,
       if (version != null) 'version': version,
       if (description != null) 'description': description,
@@ -6176,16 +6180,16 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
       if (config != null) 'config': config,
       if (isEnabled != null) 'is_enabled': isEnabled,
       if (installedAt != null) 'installed_at': installedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (needsSync != null) 'needs_sync': needsSync,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   PluginsCompanion copyWith({
     Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? needsSync,
     Value<String>? name,
     Value<String>? version,
     Value<String?>? description,
@@ -6194,14 +6198,14 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
     Value<String?>? config,
     Value<bool>? isEnabled,
     Value<DateTime>? installedAt,
-    Value<DateTime?>? deletedAt,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<bool>? needsSync,
     Value<int>? rowid,
   }) {
     return PluginsCompanion(
       id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      needsSync: needsSync ?? this.needsSync,
       name: name ?? this.name,
       version: version ?? this.version,
       description: description ?? this.description,
@@ -6210,10 +6214,6 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
       config: config ?? this.config,
       isEnabled: isEnabled ?? this.isEnabled,
       installedAt: installedAt ?? this.installedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      needsSync: needsSync ?? this.needsSync,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6223,6 +6223,18 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (needsSync.present) {
+      map['needs_sync'] = Variable<bool>(needsSync.value);
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
@@ -6248,18 +6260,6 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
     if (installedAt.present) {
       map['installed_at'] = Variable<DateTime>(installedAt.value);
     }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (needsSync.present) {
-      map['needs_sync'] = Variable<bool>(needsSync.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6270,6 +6270,10 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
   String toString() {
     return (StringBuffer('PluginsCompanion(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('name: $name, ')
           ..write('version: $version, ')
           ..write('description: $description, ')
@@ -6278,10 +6282,6 @@ class PluginsCompanion extends UpdateCompanion<PluginEntry> {
           ..write('config: $config, ')
           ..write('isEnabled: $isEnabled, ')
           ..write('installedAt: $installedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6302,6 +6302,54 @@ class $CreationsTable extends Creations
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
+    'needsSync',
+  );
+  @override
+  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
+    'needs_sync',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_sync" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
@@ -6356,66 +6404,18 @@ class $CreationsTable extends Creations
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _needsSyncMeta = const VerificationMeta(
-    'needsSync',
-  );
-  @override
-  late final GeneratedColumn<bool> needsSync = GeneratedColumn<bool>(
-    'needs_sync',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_sync" IN (0, 1))',
-    ),
-    defaultValue: const Constant(true),
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     title,
     content,
     status,
     platform,
     wordCount,
-    deletedAt,
-    createdAt,
-    updatedAt,
-    needsSync,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6433,6 +6433,34 @@ class $CreationsTable extends Creations
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('needs_sync')) {
+      context.handle(
+        _needsSyncMeta,
+        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
+      );
     }
     if (data.containsKey('title')) {
       context.handle(
@@ -6466,34 +6494,6 @@ class $CreationsTable extends Creations
         wordCount.isAcceptableOrUnknown(data['word_count']!, _wordCountMeta),
       );
     }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('needs_sync')) {
-      context.handle(
-        _needsSyncMeta,
-        needsSync.isAcceptableOrUnknown(data['needs_sync']!, _needsSyncMeta),
-      );
-    }
     return context;
   }
 
@@ -6506,6 +6506,22 @@ class $CreationsTable extends Creations
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      needsSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_sync'],
       )!,
       title: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -6527,22 +6543,6 @@ class $CreationsTable extends Creations
         DriftSqlType.int,
         data['${effectivePrefix}word_count'],
       )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      needsSync: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_sync'],
-      )!,
     );
   }
 
@@ -6555,6 +6555,18 @@ class $CreationsTable extends Creations
 class CreationEntry extends DataClass implements Insertable<CreationEntry> {
   /// UUID 字符串主键
   final String id;
+
+  /// 创建时间
+  final DateTime createdAt;
+
+  /// 更新时间
+  final DateTime updatedAt;
+
+  /// 软删除时间（null 表示未删除）
+  final DateTime? deletedAt;
+
+  /// 是否需要同步到云端
+  final bool needsSync;
 
   /// 创作标题
   final String title;
@@ -6570,34 +6582,28 @@ class CreationEntry extends DataClass implements Insertable<CreationEntry> {
 
   /// 字数统计
   final int wordCount;
-
-  /// 软删除时间（null 表示未删除）
-  final DateTime? deletedAt;
-
-  /// 创建时间
-  final DateTime createdAt;
-
-  /// 更新时间
-  final DateTime updatedAt;
-
-  /// 是否需要同步到云端
-  final bool needsSync;
   const CreationEntry({
     required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.needsSync,
     required this.title,
     this.content,
     required this.status,
     this.platform,
     required this.wordCount,
-    this.deletedAt,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.needsSync,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['needs_sync'] = Variable<bool>(needsSync);
     map['title'] = Variable<String>(title);
     if (!nullToAbsent || content != null) {
       map['content'] = Variable<String>(content);
@@ -6607,18 +6613,18 @@ class CreationEntry extends DataClass implements Insertable<CreationEntry> {
       map['platform'] = Variable<String>(platform);
     }
     map['word_count'] = Variable<int>(wordCount);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    map['needs_sync'] = Variable<bool>(needsSync);
     return map;
   }
 
   CreationsCompanion toCompanion(bool nullToAbsent) {
     return CreationsCompanion(
       id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      needsSync: Value(needsSync),
       title: Value(title),
       content: content == null && nullToAbsent
           ? const Value.absent()
@@ -6628,12 +6634,6 @@ class CreationEntry extends DataClass implements Insertable<CreationEntry> {
           ? const Value.absent()
           : Value(platform),
       wordCount: Value(wordCount),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      needsSync: Value(needsSync),
     );
   }
 
@@ -6644,15 +6644,15 @@ class CreationEntry extends DataClass implements Insertable<CreationEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CreationEntry(
       id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      needsSync: serializer.fromJson<bool>(json['needsSync']),
       title: serializer.fromJson<String>(json['title']),
       content: serializer.fromJson<String?>(json['content']),
       status: serializer.fromJson<String>(json['status']),
       platform: serializer.fromJson<String?>(json['platform']),
       wordCount: serializer.fromJson<int>(json['wordCount']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      needsSync: serializer.fromJson<bool>(json['needsSync']),
     );
   }
   @override
@@ -6660,53 +6660,53 @@ class CreationEntry extends DataClass implements Insertable<CreationEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'needsSync': serializer.toJson<bool>(needsSync),
       'title': serializer.toJson<String>(title),
       'content': serializer.toJson<String?>(content),
       'status': serializer.toJson<String>(status),
       'platform': serializer.toJson<String?>(platform),
       'wordCount': serializer.toJson<int>(wordCount),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'needsSync': serializer.toJson<bool>(needsSync),
     };
   }
 
   CreationEntry copyWith({
     String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? needsSync,
     String? title,
     Value<String?> content = const Value.absent(),
     String? status,
     Value<String?> platform = const Value.absent(),
     int? wordCount,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    bool? needsSync,
   }) => CreationEntry(
     id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    needsSync: needsSync ?? this.needsSync,
     title: title ?? this.title,
     content: content.present ? content.value : this.content,
     status: status ?? this.status,
     platform: platform.present ? platform.value : this.platform,
     wordCount: wordCount ?? this.wordCount,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    needsSync: needsSync ?? this.needsSync,
   );
   CreationEntry copyWithCompanion(CreationsCompanion data) {
     return CreationEntry(
       id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
       title: data.title.present ? data.title.value : this.title,
       content: data.content.present ? data.content.value : this.content,
       status: data.status.present ? data.status.value : this.status,
       platform: data.platform.present ? data.platform.value : this.platform,
       wordCount: data.wordCount.present ? data.wordCount.value : this.wordCount,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      needsSync: data.needsSync.present ? data.needsSync.value : this.needsSync,
     );
   }
 
@@ -6714,15 +6714,15 @@ class CreationEntry extends DataClass implements Insertable<CreationEntry> {
   String toString() {
     return (StringBuffer('CreationEntry(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('title: $title, ')
           ..write('content: $content, ')
           ..write('status: $status, ')
           ..write('platform: $platform, ')
-          ..write('wordCount: $wordCount, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync')
+          ..write('wordCount: $wordCount')
           ..write(')'))
         .toString();
   }
@@ -6730,125 +6730,125 @@ class CreationEntry extends DataClass implements Insertable<CreationEntry> {
   @override
   int get hashCode => Object.hash(
     id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    needsSync,
     title,
     content,
     status,
     platform,
     wordCount,
-    deletedAt,
-    createdAt,
-    updatedAt,
-    needsSync,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is CreationEntry &&
           other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.needsSync == this.needsSync &&
           other.title == this.title &&
           other.content == this.content &&
           other.status == this.status &&
           other.platform == this.platform &&
-          other.wordCount == this.wordCount &&
-          other.deletedAt == this.deletedAt &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.needsSync == this.needsSync);
+          other.wordCount == this.wordCount);
 }
 
 class CreationsCompanion extends UpdateCompanion<CreationEntry> {
   final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> needsSync;
   final Value<String> title;
   final Value<String?> content;
   final Value<String> status;
   final Value<String?> platform;
   final Value<int> wordCount;
-  final Value<DateTime?> deletedAt;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<bool> needsSync;
   final Value<int> rowid;
   const CreationsCompanion({
     this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     this.title = const Value.absent(),
     this.content = const Value.absent(),
     this.status = const Value.absent(),
     this.platform = const Value.absent(),
     this.wordCount = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CreationsCompanion.insert({
     required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.needsSync = const Value.absent(),
     required String title,
     this.content = const Value.absent(),
     this.status = const Value.absent(),
     this.platform = const Value.absent(),
     this.wordCount = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
-    this.needsSync = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       title = Value(title),
        createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       updatedAt = Value(updatedAt),
+       title = Value(title);
   static Insertable<CreationEntry> custom({
     Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? needsSync,
     Expression<String>? title,
     Expression<String>? content,
     Expression<String>? status,
     Expression<String>? platform,
     Expression<int>? wordCount,
-    Expression<DateTime>? deletedAt,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<bool>? needsSync,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (needsSync != null) 'needs_sync': needsSync,
       if (title != null) 'title': title,
       if (content != null) 'content': content,
       if (status != null) 'status': status,
       if (platform != null) 'platform': platform,
       if (wordCount != null) 'word_count': wordCount,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (needsSync != null) 'needs_sync': needsSync,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   CreationsCompanion copyWith({
     Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? needsSync,
     Value<String>? title,
     Value<String?>? content,
     Value<String>? status,
     Value<String?>? platform,
     Value<int>? wordCount,
-    Value<DateTime?>? deletedAt,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<bool>? needsSync,
     Value<int>? rowid,
   }) {
     return CreationsCompanion(
       id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      needsSync: needsSync ?? this.needsSync,
       title: title ?? this.title,
       content: content ?? this.content,
       status: status ?? this.status,
       platform: platform ?? this.platform,
       wordCount: wordCount ?? this.wordCount,
-      deletedAt: deletedAt ?? this.deletedAt,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      needsSync: needsSync ?? this.needsSync,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6858,6 +6858,18 @@ class CreationsCompanion extends UpdateCompanion<CreationEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (needsSync.present) {
+      map['needs_sync'] = Variable<bool>(needsSync.value);
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
@@ -6874,18 +6886,6 @@ class CreationsCompanion extends UpdateCompanion<CreationEntry> {
     if (wordCount.present) {
       map['word_count'] = Variable<int>(wordCount.value);
     }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (needsSync.present) {
-      map['needs_sync'] = Variable<bool>(needsSync.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6896,15 +6896,15 @@ class CreationsCompanion extends UpdateCompanion<CreationEntry> {
   String toString() {
     return (StringBuffer('CreationsCompanion(')
           ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('needsSync: $needsSync, ')
           ..write('title: $title, ')
           ..write('content: $content, ')
           ..write('status: $status, ')
           ..write('platform: $platform, ')
           ..write('wordCount: $wordCount, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('needsSync: $needsSync, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6946,6 +6946,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$BooksTableCreateCompanionBuilder =
     BooksCompanion Function({
       required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       required String title,
       Value<String?> author,
       Value<String?> coverUrl,
@@ -6960,15 +6964,15 @@ typedef $$BooksTableCreateCompanionBuilder =
       Value<String?> isbn,
       Value<String?> publishedDate,
       Value<String> aiIndexStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 typedef $$BooksTableUpdateCompanionBuilder =
     BooksCompanion Function({
       Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       Value<String> title,
       Value<String?> author,
       Value<String?> coverUrl,
@@ -6983,10 +6987,6 @@ typedef $$BooksTableUpdateCompanionBuilder =
       Value<String?> isbn,
       Value<String?> publishedDate,
       Value<String> aiIndexStatus,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 
@@ -7000,6 +7000,26 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7072,26 +7092,6 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
     column: $table.aiIndexStatus,
     builder: (column) => ColumnFilters(column),
   );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnFilters(column),
-  );
 }
 
 class $$BooksTableOrderingComposer
@@ -7105,6 +7105,26 @@ class $$BooksTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7177,26 +7197,6 @@ class $$BooksTableOrderingComposer
     column: $table.aiIndexStatus,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$BooksTableAnnotationComposer
@@ -7210,6 +7210,18 @@ class $$BooksTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get needsSync =>
+      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
@@ -7260,18 +7272,6 @@ class $$BooksTableAnnotationComposer
     column: $table.aiIndexStatus,
     builder: (column) => column,
   );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<bool> get needsSync =>
-      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 }
 
 class $$BooksTableTableManager
@@ -7303,6 +7303,10 @@ class $$BooksTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String?> author = const Value.absent(),
                 Value<String?> coverUrl = const Value.absent(),
@@ -7317,13 +7321,13 @@ class $$BooksTableTableManager
                 Value<String?> isbn = const Value.absent(),
                 Value<String?> publishedDate = const Value.absent(),
                 Value<String> aiIndexStatus = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BooksCompanion(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 title: title,
                 author: author,
                 coverUrl: coverUrl,
@@ -7338,15 +7342,15 @@ class $$BooksTableTableManager
                 isbn: isbn,
                 publishedDate: publishedDate,
                 aiIndexStatus: aiIndexStatus,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 required String title,
                 Value<String?> author = const Value.absent(),
                 Value<String?> coverUrl = const Value.absent(),
@@ -7361,13 +7365,13 @@ class $$BooksTableTableManager
                 Value<String?> isbn = const Value.absent(),
                 Value<String?> publishedDate = const Value.absent(),
                 Value<String> aiIndexStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BooksCompanion.insert(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 title: title,
                 author: author,
                 coverUrl: coverUrl,
@@ -7382,10 +7386,6 @@ class $$BooksTableTableManager
                 isbn: isbn,
                 publishedDate: publishedDate,
                 aiIndexStatus: aiIndexStatus,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7413,6 +7413,9 @@ typedef $$BooksTableProcessedTableManager =
 typedef $$BookChaptersTableCreateCompanionBuilder =
     BookChaptersCompanion Function({
       required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<bool> needsSync,
       required String bookId,
       Value<String?> parentId,
       required int chapterIndex,
@@ -7420,14 +7423,14 @@ typedef $$BookChaptersTableCreateCompanionBuilder =
       required String title,
       Value<int> wordCount,
       Value<String?> contentRef,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 typedef $$BookChaptersTableUpdateCompanionBuilder =
     BookChaptersCompanion Function({
       Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<bool> needsSync,
       Value<String> bookId,
       Value<String?> parentId,
       Value<int> chapterIndex,
@@ -7435,9 +7438,6 @@ typedef $$BookChaptersTableUpdateCompanionBuilder =
       Value<String> title,
       Value<int> wordCount,
       Value<String?> contentRef,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 
@@ -7452,6 +7452,21 @@ class $$BookChaptersTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7489,21 +7504,6 @@ class $$BookChaptersTableFilterComposer
     column: $table.contentRef,
     builder: (column) => ColumnFilters(column),
   );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnFilters(column),
-  );
 }
 
 class $$BookChaptersTableOrderingComposer
@@ -7517,6 +7517,21 @@ class $$BookChaptersTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7554,21 +7569,6 @@ class $$BookChaptersTableOrderingComposer
     column: $table.contentRef,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$BookChaptersTableAnnotationComposer
@@ -7582,6 +7582,15 @@ class $$BookChaptersTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get needsSync =>
+      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 
   GeneratedColumn<String> get bookId =>
       $composableBuilder(column: $table.bookId, builder: (column) => column);
@@ -7607,15 +7616,6 @@ class $$BookChaptersTableAnnotationComposer
     column: $table.contentRef,
     builder: (column) => column,
   );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<bool> get needsSync =>
-      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 }
 
 class $$BookChaptersTableTableManager
@@ -7650,6 +7650,9 @@ class $$BookChaptersTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 Value<String> bookId = const Value.absent(),
                 Value<String?> parentId = const Value.absent(),
                 Value<int> chapterIndex = const Value.absent(),
@@ -7657,12 +7660,12 @@ class $$BookChaptersTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<int> wordCount = const Value.absent(),
                 Value<String?> contentRef = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BookChaptersCompanion(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 parentId: parentId,
                 chapterIndex: chapterIndex,
@@ -7670,14 +7673,14 @@ class $$BookChaptersTableTableManager
                 title: title,
                 wordCount: wordCount,
                 contentRef: contentRef,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<bool> needsSync = const Value.absent(),
                 required String bookId,
                 Value<String?> parentId = const Value.absent(),
                 required int chapterIndex,
@@ -7685,12 +7688,12 @@ class $$BookChaptersTableTableManager
                 required String title,
                 Value<int> wordCount = const Value.absent(),
                 Value<String?> contentRef = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BookChaptersCompanion.insert(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 parentId: parentId,
                 chapterIndex: chapterIndex,
@@ -7698,9 +7701,6 @@ class $$BookChaptersTableTableManager
                 title: title,
                 wordCount: wordCount,
                 contentRef: contentRef,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7731,29 +7731,29 @@ typedef $$BookChaptersTableProcessedTableManager =
 typedef $$BookmarksTableCreateCompanionBuilder =
     BookmarksCompanion Function({
       required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       required String bookId,
       Value<int?> chapterIndex,
       required double position,
       Value<String?> title,
       Value<String?> color,
-      Value<DateTime?> deletedAt,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 typedef $$BookmarksTableUpdateCompanionBuilder =
     BookmarksCompanion Function({
       Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       Value<String> bookId,
       Value<int?> chapterIndex,
       Value<double> position,
       Value<String?> title,
       Value<String?> color,
-      Value<DateTime?> deletedAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 
@@ -7768,6 +7768,26 @@ class $$BookmarksTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7795,26 +7815,6 @@ class $$BookmarksTableFilterComposer
     column: $table.color,
     builder: (column) => ColumnFilters(column),
   );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnFilters(column),
-  );
 }
 
 class $$BookmarksTableOrderingComposer
@@ -7828,6 +7828,26 @@ class $$BookmarksTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7855,26 +7875,6 @@ class $$BookmarksTableOrderingComposer
     column: $table.color,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$BookmarksTableAnnotationComposer
@@ -7888,6 +7888,18 @@ class $$BookmarksTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get needsSync =>
+      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 
   GeneratedColumn<String> get bookId =>
       $composableBuilder(column: $table.bookId, builder: (column) => column);
@@ -7905,18 +7917,6 @@ class $$BookmarksTableAnnotationComposer
 
   GeneratedColumn<String> get color =>
       $composableBuilder(column: $table.color, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<bool> get needsSync =>
-      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 }
 
 class $$BookmarksTableTableManager
@@ -7951,53 +7951,53 @@ class $$BookmarksTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 Value<String> bookId = const Value.absent(),
                 Value<int?> chapterIndex = const Value.absent(),
                 Value<double> position = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> color = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BookmarksCompanion(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 chapterIndex: chapterIndex,
                 position: position,
                 title: title,
                 color: color,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 required String bookId,
                 Value<int?> chapterIndex = const Value.absent(),
                 required double position,
                 Value<String?> title = const Value.absent(),
                 Value<String?> color = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BookmarksCompanion.insert(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 chapterIndex: chapterIndex,
                 position: position,
                 title: title,
                 color: color,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8028,29 +8028,29 @@ typedef $$BookmarksTableProcessedTableManager =
 typedef $$ReadingProgressEntriesTableCreateCompanionBuilder =
     ReadingProgressEntriesCompanion Function({
       required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       required String bookId,
       Value<int> currentChapter,
       Value<double> currentPosition,
       Value<int> totalReadingSeconds,
       required DateTime lastReadAt,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 typedef $$ReadingProgressEntriesTableUpdateCompanionBuilder =
     ReadingProgressEntriesCompanion Function({
       Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       Value<String> bookId,
       Value<int> currentChapter,
       Value<double> currentPosition,
       Value<int> totalReadingSeconds,
       Value<DateTime> lastReadAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 
@@ -8065,6 +8065,26 @@ class $$ReadingProgressEntriesTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8092,26 +8112,6 @@ class $$ReadingProgressEntriesTableFilterComposer
     column: $table.lastReadAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnFilters(column),
-  );
 }
 
 class $$ReadingProgressEntriesTableOrderingComposer
@@ -8125,6 +8125,26 @@ class $$ReadingProgressEntriesTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8152,26 +8172,6 @@ class $$ReadingProgressEntriesTableOrderingComposer
     column: $table.lastReadAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$ReadingProgressEntriesTableAnnotationComposer
@@ -8185,6 +8185,18 @@ class $$ReadingProgressEntriesTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get needsSync =>
+      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 
   GeneratedColumn<String> get bookId =>
       $composableBuilder(column: $table.bookId, builder: (column) => column);
@@ -8208,18 +8220,6 @@ class $$ReadingProgressEntriesTableAnnotationComposer
     column: $table.lastReadAt,
     builder: (column) => column,
   );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<bool> get needsSync =>
-      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 }
 
 class $$ReadingProgressEntriesTableTableManager
@@ -8269,53 +8269,53 @@ class $$ReadingProgressEntriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 Value<String> bookId = const Value.absent(),
                 Value<int> currentChapter = const Value.absent(),
                 Value<double> currentPosition = const Value.absent(),
                 Value<int> totalReadingSeconds = const Value.absent(),
                 Value<DateTime> lastReadAt = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadingProgressEntriesCompanion(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 currentChapter: currentChapter,
                 currentPosition: currentPosition,
                 totalReadingSeconds: totalReadingSeconds,
                 lastReadAt: lastReadAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 required String bookId,
                 Value<int> currentChapter = const Value.absent(),
                 Value<double> currentPosition = const Value.absent(),
                 Value<int> totalReadingSeconds = const Value.absent(),
                 required DateTime lastReadAt,
-                required DateTime createdAt,
-                required DateTime updatedAt,
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadingProgressEntriesCompanion.insert(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 currentChapter: currentChapter,
                 currentPosition: currentPosition,
                 totalReadingSeconds: totalReadingSeconds,
                 lastReadAt: lastReadAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8350,31 +8350,31 @@ typedef $$ReadingProgressEntriesTableProcessedTableManager =
 typedef $$ReadingStatsEntriesTableCreateCompanionBuilder =
     ReadingStatsEntriesCompanion Function({
       required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       required String bookId,
       Value<int> sessionsCount,
       Value<int> averageSpeed,
       Value<double> completionRate,
       Value<DateTime?> startedAt,
       Value<DateTime?> completedAt,
-      Value<DateTime?> deletedAt,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 typedef $$ReadingStatsEntriesTableUpdateCompanionBuilder =
     ReadingStatsEntriesCompanion Function({
       Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       Value<String> bookId,
       Value<int> sessionsCount,
       Value<int> averageSpeed,
       Value<double> completionRate,
       Value<DateTime?> startedAt,
       Value<DateTime?> completedAt,
-      Value<DateTime?> deletedAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 
@@ -8389,6 +8389,26 @@ class $$ReadingStatsEntriesTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8421,26 +8441,6 @@ class $$ReadingStatsEntriesTableFilterComposer
     column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnFilters(column),
-  );
 }
 
 class $$ReadingStatsEntriesTableOrderingComposer
@@ -8454,6 +8454,26 @@ class $$ReadingStatsEntriesTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8486,26 +8506,6 @@ class $$ReadingStatsEntriesTableOrderingComposer
     column: $table.completedAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$ReadingStatsEntriesTableAnnotationComposer
@@ -8519,6 +8519,18 @@ class $$ReadingStatsEntriesTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get needsSync =>
+      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 
   GeneratedColumn<String> get bookId =>
       $composableBuilder(column: $table.bookId, builder: (column) => column);
@@ -8545,18 +8557,6 @@ class $$ReadingStatsEntriesTableAnnotationComposer
     column: $table.completedAt,
     builder: (column) => column,
   );
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<bool> get needsSync =>
-      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 }
 
 class $$ReadingStatsEntriesTableTableManager
@@ -8603,57 +8603,57 @@ class $$ReadingStatsEntriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 Value<String> bookId = const Value.absent(),
                 Value<int> sessionsCount = const Value.absent(),
                 Value<int> averageSpeed = const Value.absent(),
                 Value<double> completionRate = const Value.absent(),
                 Value<DateTime?> startedAt = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadingStatsEntriesCompanion(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 sessionsCount: sessionsCount,
                 averageSpeed: averageSpeed,
                 completionRate: completionRate,
                 startedAt: startedAt,
                 completedAt: completedAt,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 required String bookId,
                 Value<int> sessionsCount = const Value.absent(),
                 Value<int> averageSpeed = const Value.absent(),
                 Value<double> completionRate = const Value.absent(),
                 Value<DateTime?> startedAt = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadingStatsEntriesCompanion.insert(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 sessionsCount: sessionsCount,
                 averageSpeed: averageSpeed,
                 completionRate: completionRate,
                 startedAt: startedAt,
                 completedAt: completedAt,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8688,6 +8688,10 @@ typedef $$ReadingStatsEntriesTableProcessedTableManager =
 typedef $$NotesTableCreateCompanionBuilder =
     NotesCompanion Function({
       required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       required String bookId,
       Value<int?> chapterIndex,
       required String content,
@@ -8696,15 +8700,15 @@ typedef $$NotesTableCreateCompanionBuilder =
       Value<double?> positionEnd,
       required String noteType,
       Value<String?> color,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 typedef $$NotesTableUpdateCompanionBuilder =
     NotesCompanion Function({
       Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       Value<String> bookId,
       Value<int?> chapterIndex,
       Value<String> content,
@@ -8713,10 +8717,6 @@ typedef $$NotesTableUpdateCompanionBuilder =
       Value<double?> positionEnd,
       Value<String> noteType,
       Value<String?> color,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 
@@ -8730,6 +8730,26 @@ class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8772,26 +8792,6 @@ class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
     column: $table.color,
     builder: (column) => ColumnFilters(column),
   );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnFilters(column),
-  );
 }
 
 class $$NotesTableOrderingComposer
@@ -8805,6 +8805,26 @@ class $$NotesTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8847,26 +8867,6 @@ class $$NotesTableOrderingComposer
     column: $table.color,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$NotesTableAnnotationComposer
@@ -8880,6 +8880,18 @@ class $$NotesTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get needsSync =>
+      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 
   GeneratedColumn<String> get bookId =>
       $composableBuilder(column: $table.bookId, builder: (column) => column);
@@ -8910,18 +8922,6 @@ class $$NotesTableAnnotationComposer
 
   GeneratedColumn<String> get color =>
       $composableBuilder(column: $table.color, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<bool> get needsSync =>
-      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 }
 
 class $$NotesTableTableManager
@@ -8953,6 +8953,10 @@ class $$NotesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 Value<String> bookId = const Value.absent(),
                 Value<int?> chapterIndex = const Value.absent(),
                 Value<String> content = const Value.absent(),
@@ -8961,13 +8965,13 @@ class $$NotesTableTableManager
                 Value<double?> positionEnd = const Value.absent(),
                 Value<String> noteType = const Value.absent(),
                 Value<String?> color = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => NotesCompanion(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 chapterIndex: chapterIndex,
                 content: content,
@@ -8976,15 +8980,15 @@ class $$NotesTableTableManager
                 positionEnd: positionEnd,
                 noteType: noteType,
                 color: color,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 required String bookId,
                 Value<int?> chapterIndex = const Value.absent(),
                 required String content,
@@ -8993,13 +8997,13 @@ class $$NotesTableTableManager
                 Value<double?> positionEnd = const Value.absent(),
                 required String noteType,
                 Value<String?> color = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => NotesCompanion.insert(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 chapterIndex: chapterIndex,
                 content: content,
@@ -9008,10 +9012,6 @@ class $$NotesTableTableManager
                 positionEnd: positionEnd,
                 noteType: noteType,
                 color: color,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9039,6 +9039,10 @@ typedef $$NotesTableProcessedTableManager =
 typedef $$VocabularyEntriesTableCreateCompanionBuilder =
     VocabularyEntriesCompanion Function({
       required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       required String bookId,
       required String word,
       Value<String?> contextSentence,
@@ -9050,15 +9054,15 @@ typedef $$VocabularyEntriesTableCreateCompanionBuilder =
       Value<String> masteryLevel,
       Value<int> reviewCount,
       Value<DateTime?> nextReviewAt,
-      Value<DateTime?> deletedAt,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 typedef $$VocabularyEntriesTableUpdateCompanionBuilder =
     VocabularyEntriesCompanion Function({
       Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       Value<String> bookId,
       Value<String> word,
       Value<String?> contextSentence,
@@ -9070,10 +9074,6 @@ typedef $$VocabularyEntriesTableUpdateCompanionBuilder =
       Value<String> masteryLevel,
       Value<int> reviewCount,
       Value<DateTime?> nextReviewAt,
-      Value<DateTime?> deletedAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 
@@ -9088,6 +9088,26 @@ class $$VocabularyEntriesTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9145,26 +9165,6 @@ class $$VocabularyEntriesTableFilterComposer
     column: $table.nextReviewAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnFilters(column),
-  );
 }
 
 class $$VocabularyEntriesTableOrderingComposer
@@ -9178,6 +9178,26 @@ class $$VocabularyEntriesTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9235,26 +9255,6 @@ class $$VocabularyEntriesTableOrderingComposer
     column: $table.nextReviewAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$VocabularyEntriesTableAnnotationComposer
@@ -9268,6 +9268,18 @@ class $$VocabularyEntriesTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get needsSync =>
+      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 
   GeneratedColumn<String> get bookId =>
       $composableBuilder(column: $table.bookId, builder: (column) => column);
@@ -9315,18 +9327,6 @@ class $$VocabularyEntriesTableAnnotationComposer
     column: $table.nextReviewAt,
     builder: (column) => column,
   );
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<bool> get needsSync =>
-      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 }
 
 class $$VocabularyEntriesTableTableManager
@@ -9370,6 +9370,10 @@ class $$VocabularyEntriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 Value<String> bookId = const Value.absent(),
                 Value<String> word = const Value.absent(),
                 Value<String?> contextSentence = const Value.absent(),
@@ -9381,13 +9385,13 @@ class $$VocabularyEntriesTableTableManager
                 Value<String> masteryLevel = const Value.absent(),
                 Value<int> reviewCount = const Value.absent(),
                 Value<DateTime?> nextReviewAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VocabularyEntriesCompanion(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 word: word,
                 contextSentence: contextSentence,
@@ -9399,15 +9403,15 @@ class $$VocabularyEntriesTableTableManager
                 masteryLevel: masteryLevel,
                 reviewCount: reviewCount,
                 nextReviewAt: nextReviewAt,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 required String bookId,
                 required String word,
                 Value<String?> contextSentence = const Value.absent(),
@@ -9419,13 +9423,13 @@ class $$VocabularyEntriesTableTableManager
                 Value<String> masteryLevel = const Value.absent(),
                 Value<int> reviewCount = const Value.absent(),
                 Value<DateTime?> nextReviewAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VocabularyEntriesCompanion.insert(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 bookId: bookId,
                 word: word,
                 contextSentence: contextSentence,
@@ -9437,10 +9441,6 @@ class $$VocabularyEntriesTableTableManager
                 masteryLevel: masteryLevel,
                 reviewCount: reviewCount,
                 nextReviewAt: nextReviewAt,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9471,6 +9471,10 @@ typedef $$VocabularyEntriesTableProcessedTableManager =
 typedef $$PluginsTableCreateCompanionBuilder =
     PluginsCompanion Function({
       required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       required String name,
       required String version,
       Value<String?> description,
@@ -9479,15 +9483,15 @@ typedef $$PluginsTableCreateCompanionBuilder =
       Value<String?> config,
       Value<bool> isEnabled,
       required DateTime installedAt,
-      Value<DateTime?> deletedAt,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 typedef $$PluginsTableUpdateCompanionBuilder =
     PluginsCompanion Function({
       Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       Value<String> name,
       Value<String> version,
       Value<String?> description,
@@ -9496,10 +9500,6 @@ typedef $$PluginsTableUpdateCompanionBuilder =
       Value<String?> config,
       Value<bool> isEnabled,
       Value<DateTime> installedAt,
-      Value<DateTime?> deletedAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 
@@ -9514,6 +9514,26 @@ class $$PluginsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9556,26 +9576,6 @@ class $$PluginsTableFilterComposer
     column: $table.installedAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnFilters(column),
-  );
 }
 
 class $$PluginsTableOrderingComposer
@@ -9589,6 +9589,26 @@ class $$PluginsTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9631,26 +9651,6 @@ class $$PluginsTableOrderingComposer
     column: $table.installedAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$PluginsTableAnnotationComposer
@@ -9664,6 +9664,18 @@ class $$PluginsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get needsSync =>
+      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
@@ -9692,18 +9704,6 @@ class $$PluginsTableAnnotationComposer
     column: $table.installedAt,
     builder: (column) => column,
   );
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<bool> get needsSync =>
-      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 }
 
 class $$PluginsTableTableManager
@@ -9738,6 +9738,10 @@ class $$PluginsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> version = const Value.absent(),
                 Value<String?> description = const Value.absent(),
@@ -9746,13 +9750,13 @@ class $$PluginsTableTableManager
                 Value<String?> config = const Value.absent(),
                 Value<bool> isEnabled = const Value.absent(),
                 Value<DateTime> installedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PluginsCompanion(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 name: name,
                 version: version,
                 description: description,
@@ -9761,15 +9765,15 @@ class $$PluginsTableTableManager
                 config: config,
                 isEnabled: isEnabled,
                 installedAt: installedAt,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 required String name,
                 required String version,
                 Value<String?> description = const Value.absent(),
@@ -9778,13 +9782,13 @@ class $$PluginsTableTableManager
                 Value<String?> config = const Value.absent(),
                 Value<bool> isEnabled = const Value.absent(),
                 required DateTime installedAt,
-                Value<DateTime?> deletedAt = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PluginsCompanion.insert(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 name: name,
                 version: version,
                 description: description,
@@ -9793,10 +9797,6 @@ class $$PluginsTableTableManager
                 config: config,
                 isEnabled: isEnabled,
                 installedAt: installedAt,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9824,29 +9824,29 @@ typedef $$PluginsTableProcessedTableManager =
 typedef $$CreationsTableCreateCompanionBuilder =
     CreationsCompanion Function({
       required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       required String title,
       Value<String?> content,
       Value<String> status,
       Value<String?> platform,
       Value<int> wordCount,
-      Value<DateTime?> deletedAt,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 typedef $$CreationsTableUpdateCompanionBuilder =
     CreationsCompanion Function({
       Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> needsSync,
       Value<String> title,
       Value<String?> content,
       Value<String> status,
       Value<String?> platform,
       Value<int> wordCount,
-      Value<DateTime?> deletedAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<bool> needsSync,
       Value<int> rowid,
     });
 
@@ -9861,6 +9861,26 @@ class $$CreationsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9888,26 +9908,6 @@ class $$CreationsTableFilterComposer
     column: $table.wordCount,
     builder: (column) => ColumnFilters(column),
   );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnFilters(column),
-  );
 }
 
 class $$CreationsTableOrderingComposer
@@ -9921,6 +9921,26 @@ class $$CreationsTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsSync => $composableBuilder(
+    column: $table.needsSync,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9948,26 +9968,6 @@ class $$CreationsTableOrderingComposer
     column: $table.wordCount,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get needsSync => $composableBuilder(
-    column: $table.needsSync,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$CreationsTableAnnotationComposer
@@ -9981,6 +9981,18 @@ class $$CreationsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get needsSync =>
+      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
@@ -9996,18 +10008,6 @@ class $$CreationsTableAnnotationComposer
 
   GeneratedColumn<int> get wordCount =>
       $composableBuilder(column: $table.wordCount, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<bool> get needsSync =>
-      $composableBuilder(column: $table.needsSync, builder: (column) => column);
 }
 
 class $$CreationsTableTableManager
@@ -10042,53 +10042,53 @@ class $$CreationsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String?> content = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> platform = const Value.absent(),
                 Value<int> wordCount = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CreationsCompanion(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 title: title,
                 content: content,
                 status: status,
                 platform: platform,
                 wordCount: wordCount,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> needsSync = const Value.absent(),
                 required String title,
                 Value<String?> content = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> platform = const Value.absent(),
                 Value<int> wordCount = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
-                Value<bool> needsSync = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CreationsCompanion.insert(
                 id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                needsSync: needsSync,
                 title: title,
                 content: content,
                 status: status,
                 platform: platform,
                 wordCount: wordCount,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                needsSync: needsSync,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
