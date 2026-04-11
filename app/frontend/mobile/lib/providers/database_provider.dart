@@ -8,6 +8,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/database.dart';
 import '../database/daos/book_dao.dart';
+import '../database/daos/bookmark_dao.dart';
+import '../database/daos/book_chapter_dao.dart';
+import '../database/daos/creation_dao.dart';
+import '../database/daos/note_dao.dart';
+import '../database/daos/plugin_dao.dart';
+import '../database/daos/reading_progress_dao.dart';
+import '../database/daos/reading_stats_dao.dart';
+import '../database/daos/vocabulary_dao.dart';
+import 'engine/dao_providers.dart';
 
 /// 数据库实例 Provider
 ///
@@ -30,8 +39,37 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   );
 });
 
-/// BookDao Provider — 依赖数据库实例
-final bookDaoProvider = Provider<BookDao>((ref) {
-  final db = ref.watch(databaseProvider);
-  return BookDao(db);
-});
+/// BookDao Provider
+final bookDaoProvider = daoProvider<BookDao>((db) => BookDao(db));
+
+/// BookmarkDao Provider
+final bookmarkDaoProvider = daoProvider<BookmarkDao>((db) => BookmarkDao(db));
+
+/// ReadingProgressDao Provider
+final readingProgressDaoProvider = daoProvider<ReadingProgressDao>(
+  (db) => ReadingProgressDao(db),
+);
+
+/// ReadingStatsDao Provider
+final readingStatsDaoProvider = daoProvider<ReadingStatsDao>(
+  (db) => ReadingStatsDao(db),
+);
+
+/// NoteDao Provider
+final noteDaoProvider = daoProvider<NoteDao>((db) => NoteDao(db));
+
+/// VocabularyDao Provider
+final vocabularyDaoProvider = daoProvider<VocabularyDao>(
+  (db) => VocabularyDao(db),
+);
+
+/// BookChapterDao Provider
+final bookChapterDaoProvider = daoProvider<BookChapterDao>(
+  (db) => BookChapterDao(db),
+);
+
+/// PluginDao Provider
+final pluginDaoProvider = daoProvider<PluginDao>((db) => PluginDao(db));
+
+/// CreationDao Provider
+final creationDaoProvider = daoProvider<CreationDao>((db) => CreationDao(db));
