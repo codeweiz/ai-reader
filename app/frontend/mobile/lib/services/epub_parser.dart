@@ -8,8 +8,9 @@ library;
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:xml/xml.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
+import 'package:xml/xml.dart';
 
 /// EPUB 解析结果
 class EpubParseResult {
@@ -47,13 +48,21 @@ class EpubParseResult {
 
 /// EPUB 章节
 class EpubChapter {
-  const EpubChapter({required this.title, required this.content, this.href});
+  const EpubChapter({
+    required this.title,
+    required this.content,
+    required this.htmlContent,
+    this.href,
+  });
 
   /// 章节标题
   final String title;
 
-  /// 章节纯文本内容
+  /// 章节纯文本内容（用于字数统计、搜索）
   final String content;
+
+  /// 清理后的 HTML 内容（用于富文本渲染）
+  final String htmlContent;
 
   /// EPUB 内部引用路径
   final String? href;
@@ -69,7 +78,10 @@ class EpubParser {
   /// [filePath] EPUB 文件的本地路径
   /// 返回 [EpubParseResult] 包含元数据和章节
   /// 文件不存在或格式不合法时抛出异常
-  static Future<EpubParseResult> parse(String filePath) async {
+  static Future<EpubParseResult> parse(
+    String filePath, {
+    String? imageBaseDir,
+  }) async {
     final file = File(filePath);
     if (!await file.exists()) {
       throw EpubParseException('文件不存在: $filePath');
@@ -105,7 +117,12 @@ class EpubParser {
     final coverData = _extractCover(archive, opfDoc, manifest, opfDir);
 
     // 4. 按 spine 顺序提取章节内容
-    final chapters = _extractChapters(archive, manifest, spineOrder);
+    final chapters = _extractChapters(
+      archive,
+      manifest,
+      spineOrder,
+      imageBaseDir: imageBaseDir,
+    );
 
     return EpubParseResult(
       title: metadata['title'] ?? '未知书名',
@@ -241,8 +258,9 @@ class EpubParser {
   static List<EpubChapter> _extractChapters(
     Archive archive,
     Map<String, _ManifestItem> manifest,
-    List<String> spineOrder,
-  ) {
+    List<String> spineOrder, {
+    String? imageBaseDir,
+  }) {
     final chapters = <EpubChapter>[];
 
     for (final idref in spineOrder) {
@@ -252,21 +270,90 @@ class EpubParser {
         continue;
       }
 
-      final content = _readArchiveFile(archive, item.href);
-      if (content == null || content.trim().isEmpty) continue;
+      final rawContent = _readArchiveFile(archive, item.href);
+      if (rawContent == null || rawContent.trim().isEmpty) continue;
 
-      final plainText = _htmlToPlainText(content);
+      final plainText = _htmlToPlainText(rawContent);
       if (plainText.trim().isEmpty) continue;
 
+      var cleanedHtml = cleanHtml(rawContent);
+      if (imageBaseDir != null) {
+        cleanedHtml = rewriteImagePaths(cleanedHtml, item.href, imageBaseDir);
+      }
+
       final title =
-          _extractChapterTitle(content) ?? '第 ${chapters.length + 1} 章';
+          _extractChapterTitle(rawContent) ?? '第 ${chapters.length + 1} 章';
 
       chapters.add(
-        EpubChapter(title: title, content: plainText, href: item.href),
+        EpubChapter(
+          title: title,
+          content: plainText,
+          htmlContent: cleanedHtml,
+          href: item.href,
+        ),
       );
     }
 
     return chapters;
+  }
+
+  /// 清理 XHTML — 提取 body 内容、移除 script/style，保留格式标签
+  @visibleForTesting
+  static String cleanHtml(String xhtml) {
+    var html = xhtml.replaceAll(
+      RegExp(
+        r'<(style|script)[^>]*>.*?</\1>',
+        caseSensitive: false,
+        dotAll: true,
+      ),
+      '',
+    );
+    final bodyMatch = RegExp(
+      r'<body[^>]*>(.*)</body>',
+      caseSensitive: false,
+      dotAll: true,
+    ).firstMatch(html);
+    if (bodyMatch != null) html = bodyMatch.group(1)!;
+    return html.trim();
+  }
+
+  /// 将 HTML 中的相对图片路径重写为绝对本地路径
+  @visibleForTesting
+  static String rewriteImagePaths(
+    String html,
+    String chapterHref,
+    String imageBaseDir,
+  ) {
+    return html.replaceAllMapped(
+      RegExp(
+        r"""(<img[^>]+src\s*=\s*["'])([^"']+)(["'])""",
+        caseSensitive: false,
+      ),
+      (match) {
+        final prefix = match.group(1)!;
+        final src = match.group(2)!;
+        final suffix = match.group(3)!;
+        if (src.startsWith('http') || src.startsWith('file:'))
+          return match.group(0)!;
+        final chapterDir = p.dirname(chapterHref);
+        final resolvedPath = p.normalize(p.join(chapterDir, src));
+        return '${prefix}file://${p.join(imageBaseDir, resolvedPath)}$suffix';
+      },
+    );
+  }
+
+  /// 从 EPUB 中提取所有图片文件到指定目录
+  static Future<void> extractImages(String epubPath, String outputDir) async {
+    final bytes = await File(epubPath).readAsBytes();
+    final archive = ZipDecoder().decodeBytes(bytes);
+    final imageExts = {'.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp'};
+    for (final file in archive.files) {
+      if (!file.isFile) continue;
+      if (!imageExts.contains(p.extension(file.name).toLowerCase())) continue;
+      final outputFile = File(p.join(outputDir, file.name));
+      await outputFile.parent.create(recursive: true);
+      await outputFile.writeAsBytes(file.content as List<int>);
+    }
   }
 
   /// 从 XHTML 中提取章节标题（h1~h3 标签内容）
