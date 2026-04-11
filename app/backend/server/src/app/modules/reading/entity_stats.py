@@ -14,9 +14,7 @@ class ReadingStatsEntity(Base, UUIDMixin, TimestampMixin, SoftDeleteMixin):
     """阅读统计表实体，记录阅读时长、速度和完读率。"""
 
     __tablename__ = "reading_stats"
-    __table_args__ = (
-        UniqueConstraint("user_id", "book_id", name="uq_reading_stats_user_book"),
-    )
+    __table_args__ = (UniqueConstraint("user_id", "book_id", name="uq_reading_stats_user_book"),)
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         PG_UUID(as_uuid=True),

@@ -14,9 +14,7 @@ class ReadingProgressEntity(Base, UUIDMixin, TimestampMixin, SoftDeleteMixin):
     """阅读进度表实体，记录每本书每个用户的阅读位置。"""
 
     __tablename__ = "reading_progress"
-    __table_args__ = (
-        UniqueConstraint("user_id", "book_id", name="uq_reading_progress_user_book"),
-    )
+    __table_args__ = (UniqueConstraint("user_id", "book_id", name="uq_reading_progress_user_book"),)
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         PG_UUID(as_uuid=True),
