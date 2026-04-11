@@ -1,12 +1,14 @@
-"""测试全局 fixtures，提供异步数据库会话和 HTTP 测试客户端。"""
+"""测试全局 fixtures，提供异步数据库会话、HTTP 测试客户端和事件总线。"""
 
 from collections.abc import AsyncGenerator
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
 
 from app.common.db import Base, get_db
+from app.common.events import EventBus, reset_event_bus
 from app.core.config import Settings
 from app.main import app
 
@@ -28,7 +30,7 @@ def get_test_settings() -> Settings:
 
 # 测试用数据库引擎
 _test_settings = get_test_settings()
-_test_engine = create_async_engine(_test_settings.DATABASE_URL, echo=False)
+_test_engine = create_async_engine(_test_settings.DATABASE_URL, echo=False, poolclass=NullPool)
 _test_session_factory = async_sessionmaker(
     _test_engine,
     class_=AsyncSession,
@@ -49,11 +51,13 @@ async def setup_database() -> AsyncGenerator[None, None]:
 
 @pytest.fixture
 async def async_session(setup_database) -> AsyncGenerator[AsyncSession, None]:
-    """每个测试用例独立的数据库会话，测试结束后回滚保持清洁。"""
+    """每个测试用例独立的数据库会话，测试结束后回滚保持清洁。
+
+    使用 autobegin 模式，与 Repository 的 flush() 调用兼容。
+    """
     async with _test_session_factory() as session:
-        async with session.begin():
-            yield session
-            await session.rollback()
+        yield session
+        await session.rollback()
 
 
 @pytest.fixture
@@ -70,3 +74,12 @@ async def client(async_session: AsyncSession) -> AsyncGenerator[AsyncClient, Non
         yield ac
 
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def event_bus() -> EventBus:
+    """每个测试用例独立的事件总线，测试结束后重置全局单例。"""
+    reset_event_bus()
+    bus = EventBus()
+    yield bus
+    reset_event_bus()
