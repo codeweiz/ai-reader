@@ -7,7 +7,11 @@ from fastapi.responses import JSONResponse
 from app.core.config import get_settings
 from app.core.exceptions import AppError
 from app.health import router as health_router
+from app.modules.book.routes import router as book_router
+from app.modules.note.routes import router as note_router
+from app.modules.reading.routes import router as reading_router
 from app.modules.sync.routes import router as sync_router
+from app.modules.user.routes import router as user_router
 
 
 def create_app() -> FastAPI:
@@ -29,7 +33,11 @@ def create_app() -> FastAPI:
 
     # 挂载路由
     app.include_router(health_router)
+    app.include_router(book_router)
+    app.include_router(note_router)
+    app.include_router(reading_router)
     app.include_router(sync_router)
+    app.include_router(user_router)
 
     return app
 
