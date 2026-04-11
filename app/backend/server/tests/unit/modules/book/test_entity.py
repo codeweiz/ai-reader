@@ -14,8 +14,10 @@ class TestBookEntity:
         """应包含所有必需列。"""
         column_names = {c.name for c in BookEntity.__table__.columns}
         expected = {"id", "title", "author", "cover_url", "format", "language",
-                    "category", "total_chapters", "file_path", "file_size",
-                    "ai_index_status", "owner_id", "created_at", "updated_at"}
+                    "category", "description", "publisher", "isbn", "published_date",
+                    "total_chapters", "file_path", "file_size",
+                    "ai_index_status", "owner_id", "deleted_at",
+                    "created_at", "updated_at"}
         assert expected.issubset(column_names)
 
     def test_title_is_indexed(self) -> None:
@@ -32,3 +34,14 @@ class TestBookEntity:
         """ai_index_status 默认值应为 pending。"""
         col = BookEntity.__table__.columns["ai_index_status"]
         assert col.server_default.arg == "pending"
+
+    def test_deleted_at_is_nullable(self) -> None:
+        """deleted_at 应为可空，支持软删除。"""
+        col = BookEntity.__table__.columns["deleted_at"]
+        assert col.nullable is True
+
+    def test_new_metadata_fields_are_nullable(self) -> None:
+        """新增的元数据字段（description, publisher, isbn, published_date）应为可空。"""
+        for field_name in ("description", "publisher", "isbn", "published_date"):
+            col = BookEntity.__table__.columns[field_name]
+            assert col.nullable is True, f"{field_name} 应为可空"

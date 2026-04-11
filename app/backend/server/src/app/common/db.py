@@ -39,6 +39,15 @@ class TimestampMixin:
     )
 
 
+class SoftDeleteMixin:
+    """软删除 Mixin，提供 deleted_at 字段支持同步删除传播。"""
+
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+
 class UUIDMixin:
     """UUID 主键 Mixin。"""
 

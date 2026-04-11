@@ -14,8 +14,13 @@ class TestUserEntity:
         """应包含所有必需列。"""
         column_names = {c.name for c in UserEntity.__table__.columns}
         expected = {"id", "email", "hashed_password", "nickname", "avatar_url",
-                    "subscription_tier", "created_at", "updated_at"}
+                    "created_at", "updated_at"}
         assert expected.issubset(column_names)
+
+    def test_no_subscription_tier_column(self) -> None:
+        """subscription_tier 已移至独立 subscriptions 表，users 表不应包含此列。"""
+        column_names = {c.name for c in UserEntity.__table__.columns}
+        assert "subscription_tier" not in column_names
 
     def test_email_is_unique(self) -> None:
         """email 列应有唯一约束。"""
@@ -26,8 +31,3 @@ class TestUserEntity:
         """email 列应有索引。"""
         email_col = UserEntity.__table__.columns["email"]
         assert email_col.index is True
-
-    def test_subscription_tier_defaults_to_free(self) -> None:
-        """subscription_tier 默认值应为 free。"""
-        col = UserEntity.__table__.columns["subscription_tier"]
-        assert col.server_default.arg == "free"

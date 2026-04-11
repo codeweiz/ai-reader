@@ -21,7 +21,6 @@ class UserResponse(BaseModel):
     email: str
     nickname: str | None
     avatar_url: str | None
-    subscription_tier: str
     created_at: datetime
     updated_at: datetime
 

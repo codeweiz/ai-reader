@@ -50,12 +50,14 @@ class TestUserResponse:
             email="test@example.com",
             nickname="读书人",
             avatar_url=None,
-            subscription_tier="free",
             created_at=now,
             updated_at=now,
         )
         assert resp.email == "test@example.com"
-        assert resp.subscription_tier == "free"
+
+    def test_no_subscription_tier_field(self) -> None:
+        """UserResponse 不应包含 subscription_tier 字段。"""
+        assert "subscription_tier" not in UserResponse.model_fields
 
     def test_from_attributes_enabled(self) -> None:
         """应支持从 ORM 对象构造。"""
