@@ -1,12 +1,16 @@
 /// AI 对话页面
 ///
 /// 统一指令入口 — 找书、解读、写作、整理，一切通过对话完成。
-/// 离线时显示温暖的等待提示。
+/// MVP 阶段显示温暖的空状态和禁用的输入框。
 library;
 
 import 'package:flutter/material.dart';
 
 /// AI 对话 — 你的阅读伙伴
+///
+/// 布局：
+/// - 居中空状态：图标 + 温暖文案 + 功能即将上线提示
+/// - 底部输入框（禁用状态）
 class AiChatScreen extends StatelessWidget {
   const AiChatScreen({super.key});
 
@@ -16,23 +20,23 @@ class AiChatScreen extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('AI')),
+      appBar: AppBar(title: const Text('AI 阅读伙伴')),
       body: Column(
         children: [
           // 对话区域（空状态）
           Expanded(
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                padding: const EdgeInsets.symmetric(horizontal: 48.0),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.auto_awesome_outlined,
+                      Icons.auto_awesome,
                       size: 64,
-                      color: colorScheme.primary.withValues(alpha: 0.4),
+                      color: colorScheme.primary.withValues(alpha: 0.35),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     Text(
                       '想聊的时候我都在',
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -41,9 +45,9 @@ class AiChatScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '找书、解读、写作、整理\n一切从对话开始',
+                      'AI 功能即将上线，敬请期待',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurface.withValues(alpha: 0.5),
+                        color: colorScheme.onSurface.withValues(alpha: 0.45),
                         height: 1.5,
                       ),
                       textAlign: TextAlign.center,
@@ -53,23 +57,21 @@ class AiChatScreen extends StatelessWidget {
               ),
             ),
           ),
-          // 底部输入框
-          _ChatInputBar(theme: theme, colorScheme: colorScheme),
+          // 底部输入框（禁用）
+          _DisabledInputBar(),
         ],
       ),
     );
   }
 }
 
-/// 底部聊天输入栏
-class _ChatInputBar extends StatelessWidget {
-  const _ChatInputBar({required this.theme, required this.colorScheme});
-
-  final ThemeData theme;
-  final ColorScheme colorScheme;
-
+/// 禁用的底部输入栏 — 占位用
+class _DisabledInputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       padding: EdgeInsets.only(
         left: 16,
@@ -89,17 +91,20 @@ class _ChatInputBar extends StatelessWidget {
         children: [
           Expanded(
             child: TextField(
+              enabled: false,
               decoration: InputDecoration(
-                hintText: '想问点什么...',
+                hintText: 'AI 回来后可以聊聊...',
                 hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.4),
+                  color: colorScheme.onSurface.withValues(alpha: 0.3),
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide.none,
                 ),
                 filled: true,
-                fillColor: colorScheme.surfaceContainerHighest,
+                fillColor: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.5,
+                ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 12,
@@ -109,9 +114,7 @@ class _ChatInputBar extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           IconButton.filled(
-            onPressed: () {
-              // 后续实现：发送消息
-            },
+            onPressed: null,
             icon: const Icon(Icons.arrow_upward),
           ),
         ],
