@@ -10,9 +10,41 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from app.common.db import Base
 from app.core.config import get_settings
 
-# 导入所有 entity 模块，确保 Base.metadata 包含所有表定义
+# 书籍领域
 from app.modules.book.entity import BookEntity  # noqa: F401
+from app.modules.book.entity_chapter import BookChapterEntity  # noqa: F401
+from app.modules.book.entity_embedding import BookEmbeddingEntity  # noqa: F401
+
+# 对话领域
+from app.modules.conversation.entity import ConversationEntity  # noqa: F401
+from app.modules.conversation.entity_message import MessageEntity  # noqa: F401
+
+# 创作领域
+from app.modules.creation.entity import CreationEntity  # noqa: F401
+from app.modules.creation.entity_material import CreationMaterialEntity  # noqa: F401
+
+# 知识领域
+from app.modules.knowledge.entity import KnowledgeLinkEntity  # noqa: F401
+from app.modules.knowledge.entity_theme_card import ThemeCardEntity  # noqa: F401
+from app.modules.knowledge.entity_theme_card_item import ThemeCardItemEntity  # noqa: F401
+
+# 笔记领域
+from app.modules.note.entity import NoteEntity  # noqa: F401
+from app.modules.note.entity_vocabulary import VocabularyEntity  # noqa: F401
+
+# 插件领域
+from app.modules.plugin.entity import PluginEntity  # noqa: F401
+
+# 阅读领域
+from app.modules.reading.entity import ReadingProgressEntity  # noqa: F401
+from app.modules.reading.entity_bookmark import BookmarkEntity  # noqa: F401
+from app.modules.reading.entity_stats import ReadingStatsEntity  # noqa: F401
+
+# 导入所有 entity 模块，确保 Base.metadata 包含所有表定义
+# 用户领域
 from app.modules.user.entity import UserEntity  # noqa: F401
+from app.modules.user.entity_profile import UserProfileEntity  # noqa: F401
+from app.modules.user.entity_subscription import SubscriptionEntity  # noqa: F401
 
 # Alembic Config 对象
 config = context.config
